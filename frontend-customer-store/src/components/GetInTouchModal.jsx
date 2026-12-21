@@ -1,0 +1,119 @@
+import React, { useState } from "react";
+import { X, Send, Phone, MapPin, CheckCircle2 } from "lucide-react";
+import { toast } from "react-toastify";
+
+export default function GetInTouchModal({ open, onClose, storeSettings }) {
+  const [submitted, setSubmitted] = useState(false);
+  const [form, setForm] = useState({
+    name: "",
+    phone: "",
+    topic: "Eye Exam & Prescription Consultation",
+    message: "",
+  });
+
+  if (!open) return null;
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setSubmitted(true);
+    toast.success("Request received! Our Islamabad optician will reach out shortly.");
+    setTimeout(() => {
+      setSubmitted(false);
+      onClose();
+    }, 1600);
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+      <div className="animate-fade-up relative w-full max-w-lg overflow-hidden rounded-[2rem] border border-stone-200 bg-[#FAF8F5] shadow-2xl">
+        <div className="flex items-center justify-between border-b border-stone-200 bg-white px-6 py-4">
+          <div>
+            <p className="text-[10px] font-bold tracking-widest text-[#C5A059] uppercase">
+              Concept Eyewear Concierge
+            </p>
+            <h3 className="font-serif-display text-xl font-bold text-stone-900">
+              Get in Touch With Us
+            </h3>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-full p-2 text-stone-500 hover:bg-stone-100 hover:text-stone-900"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {submitted ? (
+          <div className="p-10 text-center">
+            <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-700" />
+            <p className="font-serif-display mt-3 text-xl font-bold text-stone-900">
+              Thank You!
+            </p>
+            <p className="mt-1 text-xs text-stone-500">
+              Our optician concierge will contact you on WhatsApp or phone shortly.
+            </p>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-4 p-6">
+            <div className="grid grid-cols-1 gap-3 rounded-2xl bg-white p-3.5 text-xs text-stone-600 shadow-xs sm:grid-cols-2">
+              <div className="flex items-center gap-2">
+                <Phone className="h-4 w-4 text-[#C5A059]" />
+                <span>{storeSettings?.storePhone || "+92 51 111 234 567"}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <MapPin className="h-4 w-4 text-[#1B4332]" />
+                <span className="truncate">F-7 Markaz, Islamabad</span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <input
+                required
+                placeholder="Your Name"
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                className="h-11 rounded-xl border border-stone-300 bg-white px-3.5 text-sm focus:border-stone-900 focus:outline-none"
+              />
+              <input
+                required
+                placeholder="Phone / WhatsApp (+92...)"
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                className="h-11 rounded-xl border border-stone-300 bg-white px-3.5 text-sm focus:border-stone-900 focus:outline-none"
+              />
+            </div>
+
+            <select
+              value={form.topic}
+              onChange={(e) => setForm({ ...form, topic: e.target.value })}
+              className="h-11 w-full rounded-xl border border-stone-300 bg-white px-3.5 text-sm focus:border-stone-900 focus:outline-none"
+            >
+              <option>Eye Exam &amp; Prescription Consultation</option>
+              <option>Frame Styling Appointment</option>
+              <option>Contact Lens Fitting</option>
+              <option>Order Status &amp; Delivery</option>
+            </select>
+
+            <textarea
+              rows={3}
+              required
+              placeholder="How can our opticians assist you?"
+              value={form.message}
+              onChange={(e) => setForm({ ...form, message: e.target.value })}
+              className="w-full rounded-xl border border-stone-300 bg-white p-3.5 text-sm focus:border-stone-900 focus:outline-none"
+            />
+
+            <button
+              type="submit"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#141517] text-xs font-bold tracking-widest text-white uppercase transition hover:bg-[#1B4332]"
+            >
+              <Send className="h-4 w-4 text-[#C5A059]" />
+              Send Message
+            </button>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}

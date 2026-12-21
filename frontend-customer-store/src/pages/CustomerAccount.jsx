@@ -1,0 +1,496 @@
+import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { toast } from "react-toastify";
+import {
+  User,
+  LogOut,
+  Eye,
+  Package,
+  Plus,
+  Sparkles,
+  Star,
+  MessageSquarePlus,
+  CheckCircle2,
+  X,
+} from "lucide-react";
+import storefrontApi from "../services/storefrontApi";
+import {
+  loginWithEmail,
+  registerCustomer,
+  fetchCustomerProfile,
+  savePrescriptionProfile,
+  logoutCustomer,
+  markOrderReviewed,
+} from "../features/customerAuthSlice";
+import GoogleLoginButton from "../components/GoogleLoginButton";
+
+export default function CustomerAccount() {
+  const dispatch = useDispatch();
+  const {
+    customer,
+    savedPrescriptions,
+    orderHistory,
+    reviewedOrderIds,
+    isAuthenticated,
+    loading,
+    error,
+  } = useSelector((state) => state.customerAuth);
+  const currencySymbol = useSelector(
+    (state) => state.catalog.storeSettings?.currencySymbol || "Rs.",
+  );
+
+  const [reviewOrder, setReviewOrder] = useState(null);
+  const [reviewForm, setReviewForm] = useState({
+    rating: 5,
+    title: "",
+    comment: "",
+    customerCity: "Islamabad",
+  });
+  const [submittingReview, setSubmittingReview] = useState(false);
+
+  const [mode, setMode] = useState("LOGIN");
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    password: "",
+    phoneNumber: "",
+  });
+
+  const [newRx, setNewRx] = useState({
+    profileName: "",
+    odSphere: -1.5,
+    odCyl: -0.5,
+    odAxis: 90,
+    osSphere: -1.5,
+    osCyl: -0.5,
+    osAxis: 90,
+    pd: 63,
+  });
+
+  useEffect(() => {
+    if (isAuthenticated || localStorage.getItem("customer_token")) {
+      dispatch(fetchCustomerProfile());
+    }
+  }, [dispatch, isAuthenticated]);
+
+  const handleAuthSubmit = async (e) => {
+    e.preventDefault();
+    if (mode === "LOGIN") {
+      const res = await dispatch(
+        loginWithEmail({ email: form.email, password: form.password }),
+      );
+      if (loginWithEmail.fulfilled.match(res)) {
+        toast.success("Welcome back to Atelier Optique");
+        dispatch(fetchCustomerProfile());
+      }
+    } else {
+      const res = await dispatch(registerCustomer(form));
+      if (registerCustomer.fulfilled.match(res)) {
+        toast.success("Account created!");
+        dispatch(fetchCustomerProfile());
+      }
+    }
+  };
+
+  const handleAddRx = async (e) => {
+    e.preventDefault();
+    if (!newRx.profileName.trim()) return;
+    const res = await dispatch(
+      savePrescriptionProfile({ savedPrescription: newRx }),
+    );
+    if (savePrescriptionProfile.fulfilled.match(res)) {
+      toast.success("Prescription profile saved!");
+      setNewRx({ ...newRx, profileName: "" });
+    }
+  };
+
+  const handleSubmitReview = async (e) => {
+    e.preventDefault();
+    if (!reviewOrder) return;
+    try {
+      setSubmittingReview(true);
+      await storefrontApi.post("/reviews", {
+        orderId: reviewOrder._id,
+        ...reviewForm,
+      });
+      dispatch(markOrderReviewed(String(reviewOrder._id)));
+      toast.success("Thank you! Your feedback has been sent to Concept Eyewear.");
+      setReviewOrder(null);
+      setReviewForm({
+        rating: 5,
+        title: "",
+        comment: "",
+        customerCity: "Islamabad",
+      });
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to submit feedback");
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
+
+  if (!isAuthenticated) {
+    return (
+      <div className="mx-auto max-w-md px-6 py-16">
+        <div className="rounded-[2rem] border border-stone-200 bg-white p-8 shadow-xl">
+          <div className="mb-6 text-center">
+            <p className="text-xs font-bold tracking-widest text-[#C5A059] uppercase">
+              Atelier Member Circle
+            </p>
+            <h1 className="font-serif-display mt-1 text-3xl font-bold text-stone-900">
+              {mode === "LOGIN" ? "Sign In" : "Create Account"}
+            </h1>
+          </div>
+
+          <GoogleLoginButton
+            onSuccessRedirect={() => dispatch(fetchCustomerProfile())}
+          />
+
+          <div className="my-5 flex items-center gap-3 text-xs text-stone-400">
+            <div className="h-px flex-1 bg-stone-200" />
+            <span>or continue with email</span>
+            <div className="h-px flex-1 bg-stone-200" />
+          </div>
+
+          <form onSubmit={handleAuthSubmit} className="space-y-3.5">
+            {mode === "REGISTER" && (
+              <input
+                required
+                placeholder="Full Name"
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                className="h-11 w-full rounded-xl border border-stone-300 px-3.5 text-sm"
+              />
+            )}
+            <input
+              required
+              type="email"
+              placeholder="Email Address"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              className="h-11 w-full rounded-xl border border-stone-300 px-3.5 text-sm"
+            />
+            <input
+              required
+              type="password"
+              placeholder="Password"
+              value={form.password}
+              onChange={(e) => setForm({ ...form, password: e.target.value })}
+              className="h-11 w-full rounded-xl border border-stone-300 px-3.5 text-sm"
+            />
+
+            {error && (
+              <p className="rounded-xl bg-rose-50 p-2.5 text-xs text-rose-700">
+                {error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="h-12 w-full rounded-full bg-[#141517] text-xs font-bold tracking-wider text-white uppercase hover:bg-stone-800"
+            >
+              {loading
+                ? "Please wait..."
+                : mode === "LOGIN"
+                  ? "Sign In"
+                  : "Create Account"}
+            </button>
+          </form>
+
+          <div className="mt-5 flex items-center justify-between text-xs">
+            <button
+              type="button"
+              onClick={() =>
+                setMode(mode === "LOGIN" ? "REGISTER" : "LOGIN")
+              }
+              className="font-semibold text-stone-600 hover:text-stone-900"
+            >
+              {mode === "LOGIN"
+                ? "Need an account? Register"
+                : "Already a member? Sign In"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                setForm({
+                  ...form,
+                  email: "julian@example.com",
+                  password: "customer123",
+                })
+              }
+              className="flex items-center gap-1 font-bold text-[#C5A059]"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Fill Demo
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:space-y-8 sm:px-6 sm:py-10">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-stone-200 bg-white p-6">
+        <div className="flex items-center gap-4">
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#141517] text-[#C5A059]">
+            <User className="h-6 w-6" />
+          </div>
+          <div>
+            <h1 className="font-serif-display text-2xl font-bold text-stone-900">
+              {customer?.name}
+            </h1>
+            <p className="text-xs text-stone-500">
+              {customer?.email} • Auth: {customer?.authProvider}
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => dispatch(logoutCustomer())}
+          className="flex items-center gap-1.5 rounded-full border border-stone-300 px-5 py-2.5 text-xs font-bold text-stone-700 hover:border-rose-400 hover:text-rose-700"
+        >
+          <LogOut className="h-4 w-4" />
+          Sign Out
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+        {/* Saved Optical Prescriptions */}
+        <div className="rounded-3xl border border-stone-200 bg-white p-6">
+          <h2 className="mb-4 flex items-center gap-2 font-serif-display text-xl font-bold">
+            <Eye className="h-5 w-5 text-[#C5A059]" />
+            Saved Optical Prescriptions
+          </h2>
+
+          <div className="space-y-3">
+            {savedPrescriptions.map((rx) => (
+              <div
+                key={rx._id}
+                className="rounded-2xl border border-stone-200 bg-stone-50 p-4 text-xs"
+              >
+                <p className="font-bold text-stone-900">{rx.profileName}</p>
+                <p className="font-mono-num mt-1 text-stone-600">
+                  OD: {rx.odSphere} / {rx.odCyl} × {rx.odAxis} • OS:{" "}
+                  {rx.osSphere} / {rx.osCyl} × {rx.osAxis} • PD: {rx.pd}mm
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <form
+            onSubmit={handleAddRx}
+            className="mt-5 space-y-3 border-t border-stone-100 pt-4"
+          >
+            <p className="text-xs font-bold text-stone-700">
+              Save New Prescription Profile
+            </p>
+            <input
+              required
+              placeholder="Profile Name (e.g., Reading / Everyday)"
+              value={newRx.profileName}
+              onChange={(e) =>
+                setNewRx({ ...newRx, profileName: e.target.value })
+              }
+              className="h-10 w-full rounded-xl border border-stone-300 px-3 text-xs"
+            />
+            <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
+              <input
+                type="number"
+                step="0.25"
+                placeholder="OD SPH"
+                value={newRx.odSphere}
+                onChange={(e) =>
+                  setNewRx({ ...newRx, odSphere: Number(e.target.value) })
+                }
+                className="h-9 rounded-lg border border-stone-300 px-2"
+              />
+              <input
+                type="number"
+                step="0.25"
+                placeholder="OS SPH"
+                value={newRx.osSphere}
+                onChange={(e) =>
+                  setNewRx({ ...newRx, osSphere: Number(e.target.value) })
+                }
+                className="h-9 rounded-lg border border-stone-300 px-2"
+              />
+              <input
+                type="number"
+                placeholder="PD"
+                value={newRx.pd}
+                onChange={(e) =>
+                  setNewRx({ ...newRx, pd: Number(e.target.value) })
+                }
+                className="h-9 rounded-lg border border-stone-300 px-2"
+              />
+              <button
+                type="submit"
+                className="flex h-9 items-center justify-center gap-1 rounded-lg bg-[#141517] font-bold text-white"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Save
+              </button>
+            </div>
+          </form>
+        </div>
+
+        {/* Order History */}
+        <div className="rounded-3xl border border-stone-200 bg-white p-6">
+          <h2 className="mb-4 flex items-center gap-2 font-serif-display text-xl font-bold">
+            <Package className="h-5 w-5 text-[#1B4332]" />
+            Order History
+          </h2>
+
+          {orderHistory.length === 0 ? (
+            <p className="text-xs text-stone-500">
+              No orders placed yet.
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {orderHistory.map((ord) => (
+                <div
+                  key={ord._id}
+                  className="rounded-2xl border border-stone-200 p-4 text-xs"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono-num font-bold text-stone-900">
+                      {ord.orderNumber}
+                    </span>
+                    <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-900">
+                      {ord.orderStatus}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-stone-500">
+                    {ord.items?.length || 0} items •{" "}
+                    {new Date(ord.createdAt).toLocaleDateString()}
+                  </p>
+                  <div className="mt-2 flex items-center justify-between">
+                    <p className="font-mono-num font-bold text-stone-900">
+                      {currencySymbol} {Number(ord.grandTotal).toLocaleString()}
+                    </p>
+
+                    {ord.orderStatus === "COMPLETED" &&
+                      (reviewedOrderIds.includes(String(ord._id)) ? (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700">
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          Feedback Submitted
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setReviewOrder(ord)}
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[#141517] px-3.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-[#C5A059] hover:text-[#141517]"
+                        >
+                          <MessageSquarePlus className="h-3.5 w-3.5" />
+                          Leave Feedback
+                        </button>
+                      ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Review Submission Modal */}
+      {reviewOrder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+          <form
+            onSubmit={handleSubmitReview}
+            className="animate-fade-up w-full max-w-md rounded-[2rem] border border-stone-200 bg-[#FAF8F5] p-6 shadow-2xl"
+          >
+            <div className="mb-4 flex items-center justify-between">
+              <div>
+                <p className="text-[10px] font-bold tracking-widest text-[#C5A059] uppercase">
+                  Order #{reviewOrder.orderNumber}
+                </p>
+                <h3 className="font-serif-display text-xl font-bold text-stone-900">
+                  Share Your Experience
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setReviewOrder(null)}
+                className="rounded-full p-1.5 text-stone-500 hover:bg-stone-200"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="mb-1.5 block text-xs font-bold text-stone-700">
+                  Rating
+                </label>
+                <div className="flex gap-2">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      onClick={() => setReviewForm({ ...reviewForm, rating: n })}
+                      className="p-1 transition hover:scale-110"
+                    >
+                      <Star
+                        className={`h-6 w-6 ${
+                          n <= reviewForm.rating
+                            ? "fill-[#C5A059] text-[#C5A059]"
+                            : "text-stone-300"
+                        }`}
+                      />
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <input
+                  placeholder="Headline (optional)"
+                  value={reviewForm.title}
+                  onChange={(e) =>
+                    setReviewForm({ ...reviewForm, title: e.target.value })
+                  }
+                  className="h-10 rounded-xl border border-stone-300 bg-white px-3 text-xs"
+                />
+                <input
+                  placeholder="City (e.g., Islamabad)"
+                  value={reviewForm.customerCity}
+                  onChange={(e) =>
+                    setReviewForm({
+                      ...reviewForm,
+                      customerCity: e.target.value,
+                    })
+                  }
+                  className="h-10 rounded-xl border border-stone-300 bg-white px-3 text-xs"
+                />
+              </div>
+
+              <textarea
+                required
+                rows={4}
+                placeholder="Tell us about your frame fit, lens clarity, and studio experience..."
+                value={reviewForm.comment}
+                onChange={(e) =>
+                  setReviewForm({ ...reviewForm, comment: e.target.value })
+                }
+                className="w-full rounded-xl border border-stone-300 bg-white p-3 text-xs"
+              />
+
+              <button
+                type="submit"
+                disabled={submittingReview}
+                className="h-11 w-full rounded-full bg-[#141517] text-xs font-bold tracking-wider text-white uppercase hover:bg-[#1B4332] disabled:opacity-50"
+              >
+                {submittingReview ? "Submitting..." : "Submit Feedback"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}
