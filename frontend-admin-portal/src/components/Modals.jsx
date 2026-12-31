@@ -1,5 +1,18 @@
-import React, { useState } from "react";
-import { X, Save, Percent, DollarSign } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { toast } from "react-toastify";
+import {
+  X,
+  Save,
+  Percent,
+  DollarSign,
+  Upload,
+  Loader2,
+  Trash2,
+  ImagePlus,
+  Plus,
+} from "lucide-react";
+import api from "../services/api";
+import CustomSelect from "./CustomSelect";
 
 export function LineItemEditModal({ lineItem, onClose, onSave }) {
   const [unitPrice, setUnitPrice] = useState(lineItem.unitPrice);
@@ -226,7 +239,7 @@ export function ModifierPickerModal({ product, onClose, onConfirm }) {
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h3 className="text-lg font-bold text-white">{product.name}</h3>
-            <p className="text-xs text-slate-400">Select Café Modifiers</p>
+            <p className="text-xs text-slate-400">Select Add-on Options</p>
           </div>
           <button
             type="button"
@@ -327,18 +340,16 @@ export function BulkPriceModal({ categories, onClose, onConfirm }) {
             <label className="mb-1 block text-xs font-semibold text-slate-400">
               Target Category
             </label>
-            <select
+            <CustomSelect
               value={categoryId}
-              onChange={(e) => setCategoryId(e.target.value)}
-              className="h-11 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white"
-            >
-              <option value="ALL">All Categories</option>
-              {categories.map((c) => (
-                <option key={c._id} value={c._id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => setCategoryId(val)}
+              ariaLabel="Target Category"
+              triggerClassName="h-11 rounded-xl px-3 text-sm"
+              options={[
+                { value: "ALL", label: "All Categories" },
+                ...categories.map((c) => ({ value: c._id, label: c.name })),
+              ]}
+            />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
@@ -414,7 +425,6 @@ export function CategoryFormModal({ onClose, onSave }) {
     onSave({
       name: name.trim(),
       domainType,
-      taxPercentage: Number(taxPercentage || 0),
       description: description.trim(),
     });
   };
@@ -450,33 +460,21 @@ export function CategoryFormModal({ onClose, onSave }) {
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-400">
-                Domain Type
-              </label>
-              <select
-                value={domainType}
-                onChange={(e) => setDomainType(e.target.value)}
-                className="h-10 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white"
-              >
-                <option value="OPTICAL">OPTICAL</option>
-                <option value="RMS">RMS (Café/Food)</option>
-              </select>
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-400">
-                Tax (%)
-              </label>
-              <input
-                type="number"
-                min="0"
-                max="100"
-                value={taxPercentage}
-                onChange={(e) => setTaxPercentage(e.target.value)}
-                className="font-mono-num h-10 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white"
-              />
-            </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-400">
+              Domain Type
+            </label>
+            <CustomSelect
+              value={domainType}
+              onChange={(val) => setDomainType(val)}
+              ariaLabel="Domain Type"
+              searchable={false}
+              triggerClassName="h-10 rounded-xl px-3 text-sm"
+              options={[
+                { value: "OPTICAL", label: "Optical (Frames & Lenses)" },
+                { value: "RMS", label: "Accessories" },
+              ]}
+            />
           </div>
 
           <div>
@@ -532,13 +530,223 @@ export function ProductFormModal({ categories, initialProduct, onClose, onSave }
     requiresPrescription: initialProduct?.requiresPrescription ?? true,
     frameShape: initialProduct?.opticalSpecs?.frameShape || "Round",
     material: initialProduct?.opticalSpecs?.material || "Titanium",
-    imageUrl:
-      initialProduct?.images?.[0] ||
-      "https://images.unsplash.com/photo-1574258495973-f010dfbb5371?auto=format&fit=crop&w=900&q=80",
+    rimType: initialProduct?.opticalSpecs?.rimType || "Full-Rim",
+    images: Array.isArray(initialProduct?.images) && initialProduct.images.length > 0
+      ? initialProduct.images.filter(Boolean)
+      : [],
+    imageUrl: "",
+    colorVariants: Array.isArray(initialProduct?.colorVariants)
+      ? initialProduct.colorVariants.map((v) => ({
+          colorName: v.colorName || "",
+          colorHex: v.colorHex || "#1A1A1A",
+          imageFront: v.imageFront || "",
+          imageSide: v.imageSide || "",
+          skuSuffix: v.skuSuffix || "",
+          stockQuantity:
+            v.stockQuantity !== null && v.stockQuantity !== undefined
+              ? String(v.stockQuantity)
+              : "",
+          priceOverride:
+            v.priceOverride !== null && v.priceOverride !== undefined
+              ? String(v.priceOverride)
+              : "",
+        }))
+      : [],
   });
+  const [dragging, setDragging] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [variantUploadingKey, setVariantUploadingKey] = useState(null);
+  const [attrOptions, setAttrOptions] = useState({
+    brand: ["Concept Eyewear"],
+    frameShape: ["Round", "Rectangle", "Aviator", "Cat-Eye", "Geometric", "Square", "Oval", "N/A"],
+    material: ["Titanium", "Acetate", "Metal", "Bio-Nylon", "Mixed", "N/A"],
+  });
+  const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    let active = true;
+    api
+      .get("/products/attributes")
+      .then(({ data }) => {
+        if (!active) return;
+        const merge = (defaults, list) =>
+          [...new Set([...defaults, ...(list || []).map((x) => x.value)])];
+        setAttrOptions({
+          brand: merge(["Concept Eyewear"], data.brand),
+          frameShape: merge(
+            ["Round", "Rectangle", "Aviator", "Cat-Eye", "Geometric", "Square", "Oval", "N/A"],
+            data.frameShape,
+          ),
+          material: merge(
+            ["Titanium", "Acetate", "Metal", "Bio-Nylon", "Mixed", "N/A"],
+            data.material,
+          ),
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const uploadFiles = async (fileList) => {
+    const files = Array.from(fileList || []).filter((f) =>
+      f.type?.startsWith("image/"),
+    );
+    if (!files.length) {
+      toast.error("Please select or drop valid image files (PNG, JPG, WebP)");
+      return;
+    }
+
+    const oversized = files.find((f) => f.size > 10 * 1024 * 1024);
+    if (oversized) {
+      toast.error(`"${oversized.name}" exceeds the 10 MB limit`);
+      return;
+    }
+
+    try {
+      setUploading(true);
+      const uploadedUrls = [];
+      for (const file of files) {
+        const fd = new FormData();
+        fd.append("image", file);
+        const { data } = await api.post("/products/upload-image", fd);
+        if (data?.url) uploadedUrls.push(data.url);
+      }
+      if (uploadedUrls.length > 0) {
+        setForm((prev) => ({
+          ...prev,
+          images: [...prev.images, ...uploadedUrls],
+        }));
+        toast.success(
+          `${uploadedUrls.length} image${uploadedUrls.length > 1 ? "s" : ""} uploaded to Cloudinary!`,
+        );
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Image upload failed");
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragging(false);
+    if (e.dataTransfer?.files?.length) {
+      uploadFiles(e.dataTransfer.files);
+    }
+  };
+
+  const handleAddUrl = () => {
+    const url = form.imageUrl.trim();
+    if (!url) return;
+    setForm((prev) => ({
+      ...prev,
+      images: [...prev.images, url],
+      imageUrl: "",
+    }));
+  };
+
+  const handleRemoveImage = (idx) => {
+    setForm((prev) => ({
+      ...prev,
+      images: prev.images.filter((_, i) => i !== idx),
+    }));
+  };
+
+  const handleAddVariant = () => {
+    setForm((prev) => ({
+      ...prev,
+      colorVariants: [
+        ...prev.colorVariants,
+        {
+          colorName: "",
+          colorHex: "#1A1A1A",
+          imageFront: "",
+          imageSide: "",
+          skuSuffix: "",
+          stockQuantity: "",
+          priceOverride: "",
+        },
+      ],
+    }));
+  };
+
+  const handleUpdateVariant = (idx, field, value) => {
+    setForm((prev) => ({
+      ...prev,
+      colorVariants: prev.colorVariants.map((v, i) =>
+        i === idx ? { ...v, [field]: value } : v,
+      ),
+    }));
+  };
+
+  const handleRemoveVariant = (idx) => {
+    setForm((prev) => ({
+      ...prev,
+      colorVariants: prev.colorVariants.filter((_, i) => i !== idx),
+    }));
+  };
+
+  const uploadVariantImage = async (idx, field, file) => {
+    if (!file || !file.type?.startsWith("image/")) {
+      toast.error("Please select a valid image file (PNG, JPG, WebP)");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error(`"${file.name}" exceeds the 10 MB limit`);
+      return;
+    }
+    const key = `${idx}-${field}`;
+    try {
+      setVariantUploadingKey(key);
+      const fd = new FormData();
+      fd.append("image", file);
+      const { data } = await api.post("/products/upload-image", fd);
+      if (data?.url) {
+        handleUpdateVariant(idx, field, data.url);
+        toast.success("Variant image uploaded to Cloudinary!");
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Variant image upload failed");
+    } finally {
+      setVariantUploadingKey(null);
+    }
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const pendingUrl = form.imageUrl.trim();
+    const finalImages = [
+      ...form.images,
+      ...(pendingUrl ? [pendingUrl] : []),
+    ].filter(Boolean);
+
+    const cleanedVariants = (form.colorVariants || [])
+      .map((v) => ({
+        colorName: String(v.colorName || "").trim(),
+        colorHex: v.colorHex || "#1A1A1A",
+        imageFront: String(v.imageFront || "").trim(),
+        imageSide: String(v.imageSide || "").trim(),
+        skuSuffix: String(v.skuSuffix || "").trim(),
+        stockQuantity:
+          v.stockQuantity !== "" && v.stockQuantity !== null && v.stockQuantity !== undefined
+            ? Math.max(0, Number(v.stockQuantity))
+            : null,
+        priceOverride:
+          v.priceOverride !== "" && v.priceOverride !== null && v.priceOverride !== undefined
+            ? Math.max(0, Number(v.priceOverride))
+            : null,
+      }))
+      .filter((v) => v.colorName);
+
+    const hasPerVariantStock = cleanedVariants.some((v) => v.stockQuantity !== null);
+    const totalStock = hasPerVariantStock
+      ? cleanedVariants.reduce((sum, v) => sum + Number(v.stockQuantity || 0), 0)
+      : Number(form.stockQuantity);
+
     const payload = {
       sku: form.sku,
       name: form.name,
@@ -549,17 +757,18 @@ export function ProductFormModal({ categories, initialProduct, onClose, onSave }
       purchaseUnitCost: Number(form.costPrice || 0),
       basePrice: Number(form.basePrice),
       salePrice: form.salePrice === "" ? null : Number(form.salePrice),
-      stockQuantity: Number(form.stockQuantity),
+      stockQuantity: totalStock,
       lowStockThreshold: Number(form.lowStockThreshold),
       requiresPrescription: form.requiresPrescription,
-      images: [form.imageUrl],
+      images: finalImages,
+      colorVariants: cleanedVariants,
       opticalSpecs:
         form.domainType === "OPTICAL"
           ? {
               frameShape: form.frameShape,
               material: form.material,
-              rimType: "Full-Rim",
-              frameWidth: "Medium",
+              rimType: form.rimType,
+              frameWidth: initialProduct?.opticalSpecs?.frameWidth || "Medium",
             }
           : { frameShape: "N/A", material: "N/A", rimType: "N/A", frameWidth: "N/A" },
     };
@@ -597,14 +806,17 @@ export function ProductFormModal({ categories, initialProduct, onClose, onSave }
           </div>
           <div>
             <label className="mb-1 block text-xs text-slate-400">Domain</label>
-            <select
+            <CustomSelect
               value={form.domainType}
-              onChange={(e) => setForm({ ...form, domainType: e.target.value })}
-              className="h-10 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white"
-            >
-              <option value="OPTICAL">OPTICAL</option>
-              <option value="RMS">RMS (Café/Food)</option>
-            </select>
+              onChange={(val) => setForm({ ...form, domainType: val })}
+              ariaLabel="Product Domain"
+              searchable={false}
+              triggerClassName="h-10 rounded-xl px-3 text-sm"
+              options={[
+                { value: "OPTICAL", label: "Optical (Frames & Lenses)" },
+                { value: "RMS", label: "Accessories" },
+              ]}
+            />
           </div>
 
           <div className="sm:col-span-2">
@@ -619,24 +831,24 @@ export function ProductFormModal({ categories, initialProduct, onClose, onSave }
 
           <div>
             <label className="mb-1 block text-xs text-slate-400">Category</label>
-            <select
+            <CustomSelect
               value={form.categoryId}
-              onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
-              className="h-10 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white"
-            >
-              {categories.map((c) => (
-                <option key={c._id} value={c._id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => setForm({ ...form, categoryId: val })}
+              ariaLabel="Product Category"
+              triggerClassName="h-10 rounded-xl px-3 text-sm"
+              options={categories.map((c) => ({ value: c._id, label: c.name }))}
+            />
           </div>
           <div>
             <label className="mb-1 block text-xs text-slate-400">Brand</label>
-            <input
+            <CustomSelect
               value={form.brand}
-              onChange={(e) => setForm({ ...form, brand: e.target.value })}
-              className="h-10 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white"
+              onChange={(val) => setForm({ ...form, brand: val })}
+              ariaLabel="Brand"
+              allowCreate
+              searchPlaceholder="Search or type a new brand..."
+              triggerClassName="h-10 rounded-xl px-3 text-sm"
+              options={attrOptions.brand.map((b) => ({ value: b, label: b }))}
             />
           </div>
 
@@ -713,54 +925,350 @@ export function ProductFormModal({ categories, initialProduct, onClose, onSave }
                 <label className="mb-1 block text-xs text-slate-400">
                   Frame Shape
                 </label>
-                <select
+                <CustomSelect
                   value={form.frameShape}
-                  onChange={(e) =>
-                    setForm({ ...form, frameShape: e.target.value })
-                  }
-                  className="h-10 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white"
-                >
-                  {["Round", "Rectangle", "Aviator", "Cat-Eye", "Geometric", "N/A"].map(
-                    (s) => (
-                      <option key={s} value={s}>
-                        {s}
-                      </option>
-                    ),
-                  )}
-                </select>
+                  onChange={(val) => setForm({ ...form, frameShape: val })}
+                  ariaLabel="Frame Shape"
+                  allowCreate
+                  searchPlaceholder="Search or type a new shape..."
+                  triggerClassName="h-10 rounded-xl px-3 text-sm"
+                  options={attrOptions.frameShape.map((s) => ({
+                    value: s,
+                    label: s,
+                  }))}
+                />
               </div>
               <div>
                 <label className="mb-1 block text-xs text-slate-400">
                   Material
                 </label>
-                <select
+                <CustomSelect
                   value={form.material}
-                  onChange={(e) =>
-                    setForm({ ...form, material: e.target.value })
-                  }
-                  className="h-10 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white"
-                >
-                  {["Titanium", "Acetate", "Metal", "Bio-Nylon", "N/A"].map(
-                    (m) => (
-                      <option key={m} value={m}>
-                        {m}
-                      </option>
-                    ),
+                  onChange={(val) => setForm({ ...form, material: val })}
+                  ariaLabel="Material"
+                  allowCreate
+                  searchPlaceholder="Search or type a new material..."
+                  triggerClassName="h-10 rounded-xl px-3 text-sm"
+                  options={attrOptions.material.map((m) => ({
+                    value: m,
+                    label: m,
+                  }))}
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs text-slate-400">
+                  Rim Type (Rim Architecture)
+                </label>
+                <CustomSelect
+                  value={form.rimType}
+                  onChange={(val) => setForm({ ...form, rimType: val })}
+                  ariaLabel="Rim Type"
+                  searchable={false}
+                  triggerClassName="h-10 rounded-xl px-3 text-sm"
+                  options={["Full-Rim", "Half-Rim", "Rimless", "N/A"].map(
+                    (r) => ({ value: r, label: r }),
                   )}
-                </select>
+                />
               </div>
             </>
           )}
 
           <div className="sm:col-span-2">
-            <label className="mb-1 block text-xs text-slate-400">
-              Product Image URL
+            <label className="mb-1.5 block text-xs text-slate-400">
+              Product Images (Cloudinary Upload)
             </label>
-            <input
-              value={form.imageUrl}
-              onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-              className="h-10 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white"
-            />
+
+            {/* Drag & Drop / Click Upload Zone */}
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={() => !uploading && fileInputRef.current?.click()}
+              onKeyDown={(e) => {
+                if ((e.key === "Enter" || e.key === " ") && !uploading) {
+                  e.preventDefault();
+                  fileInputRef.current?.click();
+                }
+              }}
+              onDragOver={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (!dragging) setDragging(true);
+              }}
+              onDragLeave={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setDragging(false);
+              }}
+              onDrop={handleDrop}
+              className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-6 text-center transition ${
+                dragging
+                  ? "border-indigo-400 bg-indigo-500/15"
+                  : "border-slate-700 bg-slate-950/70 hover:border-indigo-500/70 hover:bg-slate-950"
+              } ${uploading ? "pointer-events-none opacity-70" : ""}`}
+            >
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={(e) => uploadFiles(e.target.files)}
+                className="hidden"
+              />
+              {uploading ? (
+                <>
+                  <Loader2 className="mb-2 h-7 w-7 animate-spin text-indigo-400" />
+                  <p className="text-xs font-semibold text-indigo-300">
+                    Uploading to Cloudinary...
+                  </p>
+                </>
+              ) : (
+                <>
+                  <Upload className="mb-2 h-7 w-7 text-indigo-400" />
+                  <p className="text-xs font-semibold text-slate-200">
+                    Drag &amp; drop product images here, or{" "}
+                    <span className="text-indigo-400 underline">browse files</span>
+                  </p>
+                  <p className="mt-1 text-[11px] text-slate-500">
+                    PNG, JPG, WebP up to 10 MB • Multiple images supported
+                  </p>
+                </>
+              )}
+            </div>
+
+            {/* Uploaded Image Previews */}
+            {form.images.length > 0 && (
+              <div className="mt-3 flex flex-wrap gap-2.5">
+                {form.images.map((url, idx) => (
+                  <div
+                    key={`${url}-${idx}`}
+                    className="group relative h-20 w-20 overflow-hidden rounded-xl border border-slate-700 bg-slate-950"
+                  >
+                    <img
+                      src={url}
+                      alt={`Product ${idx + 1}`}
+                      className="h-full w-full object-cover"
+                    />
+                    {idx === 0 && (
+                      <span className="absolute bottom-0 left-0 right-0 bg-indigo-600/90 py-0.5 text-center text-[9px] font-bold text-white uppercase">
+                        Primary
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveImage(idx)}
+                      title="Remove image"
+                      className="absolute top-1 right-1 flex h-6 w-6 items-center justify-center rounded-lg bg-black/75 text-rose-300 opacity-90 transition hover:bg-rose-600 hover:text-white"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Optional URL paste input */}
+            <div className="mt-3 flex gap-2">
+              <input
+                value={form.imageUrl}
+                onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleAddUrl();
+                  }
+                }}
+                placeholder="Or paste an image URL (https://...)"
+                className="h-9 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 text-xs text-white placeholder:text-slate-500"
+              />
+              <button
+                type="button"
+                onClick={handleAddUrl}
+                className="inline-flex h-9 items-center gap-1 rounded-xl border border-slate-700 bg-slate-800 px-3 text-xs font-semibold text-slate-200 hover:border-indigo-500"
+              >
+                <ImagePlus className="h-3.5 w-3.5" />
+                Add
+              </button>
+            </div>
+          </div>
+
+          {/* Color Variants Section */}
+          <div className="col-span-2 border-t border-slate-800 pt-4">
+            <div className="mb-2.5 flex items-center justify-between gap-2">
+              <div>
+                <label className="block text-xs font-semibold text-slate-300">
+                  Color Variants (Optional)
+                </label>
+                <p className="text-[11px] text-slate-500">
+                  Add color swatches with front and side hover images for the customer store.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleAddVariant}
+                className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-indigo-500/40 bg-indigo-500/10 px-2.5 text-xs font-bold text-indigo-300 transition hover:bg-indigo-600 hover:text-white"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add Color
+              </button>
+            </div>
+
+            {form.colorVariants.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-slate-700 bg-slate-950/50 px-4 py-3 text-center text-[11px] text-slate-500">
+                No color variants added. Product cards will use the general images above.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {form.colorVariants.map((variant, idx) => (
+                  <div
+                    key={idx}
+                    className="rounded-xl border border-slate-700 bg-slate-950/70 p-3"
+                  >
+                    <div className="mb-2.5 flex flex-wrap items-center gap-2">
+                      <input
+                        type="color"
+                        value={variant.colorHex || "#1A1A1A"}
+                        onChange={(e) =>
+                          handleUpdateVariant(idx, "colorHex", e.target.value)
+                        }
+                        title="Swatch color"
+                        className="h-9 w-10 shrink-0 cursor-pointer rounded-lg border border-slate-700 bg-slate-900 p-0.5"
+                      />
+                      <input
+                        value={variant.colorName}
+                        onChange={(e) =>
+                          handleUpdateVariant(idx, "colorName", e.target.value)
+                        }
+                        placeholder="Color name (e.g. Champagne Gold)"
+                        className="h-9 min-w-[140px] flex-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 text-xs text-white placeholder:text-slate-500"
+                      />
+                      <input
+                        value={variant.skuSuffix}
+                        onChange={(e) =>
+                          handleUpdateVariant(idx, "skuSuffix", e.target.value)
+                        }
+                        placeholder="SKU suffix"
+                        className="font-mono-num h-9 w-24 rounded-lg border border-slate-700 bg-slate-900 px-2.5 text-xs text-white placeholder:text-slate-500"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveVariant(idx)}
+                        title="Remove variant"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-300 transition hover:bg-rose-600 hover:text-white"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+
+                    <div className="mb-2.5 grid grid-cols-2 gap-2.5">
+                      <div>
+                        <label className="mb-1 block text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+                          Variant Stock Qty
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          value={variant.stockQuantity}
+                          onChange={(e) =>
+                            handleUpdateVariant(idx, "stockQuantity", e.target.value)
+                          }
+                          placeholder="Leave blank to share stock"
+                          className="font-mono-num h-8 w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 text-xs text-white placeholder:text-slate-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+                          Price Override (Optional)
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={variant.priceOverride}
+                          onChange={(e) =>
+                            handleUpdateVariant(idx, "priceOverride", e.target.value)
+                          }
+                          placeholder="Uses base/sale price"
+                          className="font-mono-num h-8 w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 text-xs text-white placeholder:text-slate-500"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                      {[
+                        { field: "imageFront", label: "Front Image" },
+                        { field: "imageSide", label: "Side / Hover Image" },
+                      ].map(({ field, label }) => {
+                        const uploadKey = `${idx}-${field}`;
+                        const isUploadingThis = variantUploadingKey === uploadKey;
+                        const imgVal = variant[field] || "";
+                        return (
+                          <div
+                            key={field}
+                            className="rounded-lg border border-slate-800 bg-slate-900/70 p-2"
+                          >
+                            <div className="mb-1.5 flex items-center justify-between gap-2">
+                              <span className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+                                {label}
+                              </span>
+                              <label className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-700 bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-200 hover:border-indigo-500">
+                                {isUploadingThis ? (
+                                  <Loader2 className="h-3 w-3 animate-spin text-indigo-400" />
+                                ) : (
+                                  <Upload className="h-3 w-3 text-indigo-400" />
+                                )}
+                                {isUploadingThis ? "Uploading..." : "Upload"}
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  className="hidden"
+                                  disabled={isUploadingThis}
+                                  onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    if (file) uploadVariantImage(idx, field, file);
+                                    e.target.value = "";
+                                  }}
+                                />
+                              </label>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              {imgVal ? (
+                                <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-md border border-slate-700 bg-slate-950">
+                                  <img
+                                    src={imgVal}
+                                    alt={`${variant.colorName || "Variant"} ${label}`}
+                                    className="h-full w-full object-cover"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => handleUpdateVariant(idx, field, "")}
+                                    className="absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-bl bg-black/75 text-white hover:bg-rose-600"
+                                    title="Clear image"
+                                  >
+                                    <X className="h-2.5 w-2.5" />
+                                  </button>
+                                </div>
+                              ) : (
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-dashed border-slate-700 text-slate-600">
+                                  <ImagePlus className="h-4 w-4" />
+                                </div>
+                              )}
+                              <input
+                                value={imgVal}
+                                onChange={(e) =>
+                                  handleUpdateVariant(idx, field, e.target.value)
+                                }
+                                placeholder="Paste image URL or upload"
+                                className="h-8 min-w-0 flex-1 rounded-md border border-slate-700 bg-slate-950 px-2 text-[11px] text-white placeholder:text-slate-500"
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
@@ -774,7 +1282,8 @@ export function ProductFormModal({ categories, initialProduct, onClose, onSave }
           </button>
           <button
             type="submit"
-            className="rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-indigo-500"
+            disabled={uploading || Boolean(variantUploadingKey)}
+            className="rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-indigo-500 disabled:opacity-50"
           >
             {isEdit ? "Save & Broadcast" : "Create Product"}
           </button>

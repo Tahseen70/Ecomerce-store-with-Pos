@@ -4,6 +4,7 @@ const {
   createStorefrontOrder,
   getOrders,
   updateOrderStatus,
+  verifyOrderPayment,
   trackOrder,
   getSalesReports,
 } = require("../controllers/orderController");
@@ -41,6 +42,12 @@ router.patch(
   "/orders/:id/status",
   requireStaffRole(["SUPER_ADMIN", "MANAGER", "CASHIER"]),
   updateOrderStatus,
+);
+
+router.patch(
+  "/orders/:id/verify-payment",
+  requireStaffRole(["SUPER_ADMIN", "MANAGER"]),
+  verifyOrderPayment,
 );
 
 router.get(

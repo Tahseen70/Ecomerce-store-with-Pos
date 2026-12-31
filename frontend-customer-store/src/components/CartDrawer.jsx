@@ -20,11 +20,17 @@ import {
 export default function CartDrawer() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { items, subtotal, taxTotal, grandTotal, priceChangeAlerts, drawerOpen } =
+  const { items, subtotal, priceChangeAlerts, drawerOpen } =
     useSelector((state) => state.cart);
-  const currencySymbol = useSelector(
-    (state) => state.catalog.storeSettings?.currencySymbol || "Rs.",
-  );
+  const storeSettings = useSelector((state) => state.catalog.storeSettings);
+  const currencySymbol = storeSettings?.currencySymbol || "Rs.";
+  const taxEnabled = Boolean(storeSettings?.taxEnabled);
+  const taxPct = taxEnabled ? Number(storeSettings?.taxTransferPercent || 0) : 0;
+  const taxTotal =
+    taxEnabled && taxPct > 0
+      ? Math.round(((subtotal * taxPct) / 100) * 100) / 100
+      : 0;
+  const grandTotal = Math.round((subtotal + taxTotal) * 100) / 100;
 
   if (!drawerOpen) return null;
 
@@ -32,10 +38,10 @@ export default function CartDrawer() {
     <div className="fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-xs">
       <div className="flex h-full w-full max-w-md flex-col bg-[#F8FAFC] shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-stone-200 bg-white px-6 py-4">
+        <div className="flex items-center justify-between border-b border-stone-200 bg-white px-4 py-3.5 sm:px-6 sm:py-4">
           <div className="flex items-center gap-2.5">
             <ShoppingCart className="h-5 w-5 text-[#06B6D4]" />
-            <h2 className="font-serif-display text-lg font-bold text-stone-900">
+            <h2 className="font-serif-display text-lg font-bold text-[#1E3A8A]">
               Your Cart ({items.reduce((s, i) => s + i.quantity, 0)})
             </h2>
           </div>
@@ -108,7 +114,7 @@ export default function CartDrawer() {
                   <div className="flex min-w-0 flex-1 flex-col justify-between">
                     <div>
                       <div className="flex items-start justify-between gap-2">
-                        <h4 className="truncate text-sm font-bold text-stone-900">
+                        <h4 className="truncate text-sm font-bold text-[#1C1F26]">
                           {item.name}
                         </h4>
                         <button
@@ -179,16 +185,20 @@ export default function CartDrawer() {
 
         {/* Footer */}
         {items.length > 0 && (
-          <div className="border-t border-stone-200 bg-white p-6">
+          <div className="border-t border-stone-200 bg-white p-4 sm:p-6">
             <div className="space-y-1.5 text-xs">
               <div className="flex justify-between text-stone-500">
                 <span>Subtotal</span>
                 <span className="font-mono-num">{currencySymbol} {subtotal.toLocaleString()}</span>
               </div>
-              <div className="flex justify-between text-stone-500">
-                <span>Estimated Tax</span>
-                <span className="font-mono-num">{currencySymbol} {taxTotal.toLocaleString()}</span>
-              </div>
+              {taxEnabled && taxPct > 0 && (
+                <div className="flex justify-between text-stone-500">
+                  <span>Estimated Tax ({taxPct}%)</span>
+                  <span className="font-mono-num">
+                    {currencySymbol} {taxTotal.toLocaleString()}
+                  </span>
+                </div>
+              )}
               <div className="flex justify-between border-t border-stone-100 pt-2 text-base font-bold text-stone-900">
                 <span>Total</span>
                 <span className="font-mono-num">{currencySymbol} {grandTotal.toLocaleString()}</span>

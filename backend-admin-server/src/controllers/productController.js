@@ -1,6 +1,7 @@
 const Product = require("../models/Product");
 const Category = require("../models/Category");
 const Expense = require("../models/Expense");
+const Setting = require("../models/Setting");
 const {
   emitProductUpdated,
   emitProductCreated,
@@ -8,6 +9,76 @@ const {
   emitStockChanged,
 } = require("../sockets");
 const { recordAudit } = require("./userController");
+const {
+  isCloudinaryConfigured,
+  cloudinaryUpload,
+  cloudinaryUploadUrl,
+  extractCloudinaryPublicId,
+  removeCloudinaryImage,
+} = require("../config/cloudinary");
+
+const uploadProductImage = async (req, res) => {
+  try {
+    if (!isCloudinaryConfigured()) {
+      return res.status(500).json({
+        success: false,
+        message: "Cloudinary is not configured on the server",
+      });
+    }
+
+    const file = req.files?.image;
+    const dataUriOrUrl = req.body?.image;
+
+    let result;
+    if (file) {
+      if (!file.mimetype?.startsWith("image/")) {
+        return res.status(400).json({
+          success: false,
+          message: "Only image files are allowed",
+        });
+      }
+      result = await cloudinaryUpload(file, {
+        folder: "concept_eyewear/products",
+      });
+    } else if (dataUriOrUrl && String(dataUriOrUrl).startsWith("data:image/")) {
+      result = await cloudinaryUploadUrl(dataUriOrUrl, {
+        folder: "concept_eyewear/products",
+      });
+    } else {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide an image file to upload",
+      });
+    }
+
+    return res.json({
+      success: true,
+      url: result.secure_url,
+      publicId: result.public_id,
+    });
+  } catch (err) {
+    return res.status(500).json({
+      success: false,
+      message: err.message || "Failed to upload image",
+    });
+  }
+};
+
+const normalizeProductImages = async (images) => {
+  if (!Array.isArray(images) || !isCloudinaryConfigured()) return images;
+  const result = [];
+  for (const img of images) {
+    if (typeof img === "string" && img.startsWith("data:image/")) {
+      const uploaded = await cloudinaryUploadUrl(img, {
+        folder: "concept_eyewear/products",
+      });
+      result.push(uploaded.secure_url);
+    } else if (img) {
+      result.push(img);
+    }
+  }
+  return result;
+};
 
 const getCategories = async (req, res) => {
   try {
@@ -40,10 +111,286 @@ const createCategory = async (req, res) => {
       domainType: domainType || "OPTICAL",
       parentCategory: parentCategory || null,
       description: description || "",
-      taxPercentage: taxPercentage !== undefined ? Number(taxPercentage) : 10,
+      taxPercentage: taxPercentage !== undefined ? Number(taxPercentage) : 0,
     });
 
     return res.status(201).json({ success: true, category });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+const updateCategory = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { name, domainType, taxPercentage, description } = req.body;
+    const category = await Category.findById(id);
+    if (!category) {
+      return res.status(404).json({ success: false, message: "Category not found" });
+    }
+
+    if (name !== undefined && name.trim()) {
+      category.name = name.trim();
+      category.slug = name
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)/g, "");
+    }
+    if (domainType && ["OPTICAL", "RMS"].includes(domainType)) {
+      category.domainType = domainType;
+    }
+    if (taxPercentage !== undefined) {
+      category.taxPercentage = Number(taxPercentage);
+    }
+    if (description !== undefined) {
+      category.description = description;
+    }
+
+    await category.save();
+
+    await recordAudit({
+      actor: req.user,
+      action: "UPDATE_CATEGORY",
+      targetType: "CATEGORY",
+      targetId: category._id,
+      details: { name: category.name, domainType: category.domainType },
+    });
+
+    return res.json({ success: true, category });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+const deleteCategory = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const inUseCount = await Product.countDocuments({ categoryId: id });
+    if (inUseCount > 0) {
+      return res.status(400).json({
+        success: false,
+        message: `Cannot delete category — ${inUseCount} product(s) still use it.`,
+      });
+    }
+    const deleted = await Category.findByIdAndDelete(id);
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: "Category not found" });
+    }
+    return res.json({ success: true, message: "Category deleted" });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+const ATTR_SETTING_MAP = {
+  brand: "customBrands",
+  frameShape: "customFrameShapes",
+  material: "customMaterials",
+};
+
+const getOrCreateSettingDoc = async () => {
+  let setting = await Setting.findOne();
+  if (!setting) {
+    setting = await Setting.create({});
+  }
+  return setting;
+};
+
+const getProductAttributes = async (req, res) => {
+  try {
+    const [setting, products] = await Promise.all([
+      getOrCreateSettingDoc(),
+      Product.find({}).select("brand opticalSpecs.frameShape opticalSpecs.material"),
+    ]);
+
+    const collect = (customList, getter) => {
+      const map = new Map();
+      for (const raw of customList || []) {
+        const val = String(raw || "").trim();
+        if (!val || val === "N/A") continue;
+        if (!map.has(val)) map.set(val, 0);
+      }
+      for (const p of products) {
+        const val = String(getter(p) || "").trim();
+        if (!val || val === "N/A") continue;
+        map.set(val, (map.get(val) || 0) + 1);
+      }
+      return [...map.entries()]
+        .sort((a, b) => a[0].localeCompare(b[0]))
+        .map(([value, count]) => ({ value, count }));
+    };
+
+    return res.json({
+      success: true,
+      brand: collect(setting.customBrands, (p) => p.brand),
+      frameShape: collect(
+        setting.customFrameShapes,
+        (p) => p.opticalSpecs?.frameShape,
+      ),
+      material: collect(
+        setting.customMaterials,
+        (p) => p.opticalSpecs?.material,
+      ),
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+const addProductAttribute = async (req, res) => {
+  try {
+    const { attribute, value } = req.body;
+    const settingKey = ATTR_SETTING_MAP[attribute];
+    if (!settingKey) {
+      return res.status(400).json({
+        success: false,
+        message: "Attribute must be brand, frameShape, or material",
+      });
+    }
+
+    const cleanVal = String(value || "").trim();
+    if (!cleanVal) {
+      return res.status(400).json({
+        success: false,
+        message: "Value is required",
+      });
+    }
+
+    const setting = await getOrCreateSettingDoc();
+    const list = Array.isArray(setting[settingKey]) ? setting[settingKey] : [];
+    const exists = list.some(
+      (item) => String(item).toLowerCase() === cleanVal.toLowerCase(),
+    );
+    if (!exists) {
+      setting[settingKey] = [...list, cleanVal];
+      await setting.save();
+    }
+
+    await recordAudit({
+      actor: req.user,
+      action: "ADD_ATTRIBUTE",
+      targetType: "SETTING",
+      targetId: setting._id,
+      details: { attribute, value: cleanVal },
+    });
+
+    return res.status(201).json({
+      success: true,
+      attribute,
+      value: cleanVal,
+      alreadyExisted: exists,
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+const deleteProductAttribute = async (req, res) => {
+  try {
+    const { attribute, value } = req.body;
+    const FIELD_MAP = {
+      brand: "brand",
+      frameShape: "opticalSpecs.frameShape",
+      material: "opticalSpecs.material",
+    };
+    const settingKey = ATTR_SETTING_MAP[attribute];
+    const dbField = FIELD_MAP[attribute];
+    if (!settingKey || !dbField) {
+      return res.status(400).json({
+        success: false,
+        message: "Attribute must be brand, frameShape, or material",
+      });
+    }
+
+    const cleanVal = String(value || "").trim();
+    const inUseCount = await Product.countDocuments({ [dbField]: cleanVal });
+    if (inUseCount > 0) {
+      return res.status(400).json({
+        success: false,
+        message: `Cannot delete "${cleanVal}" — ${inUseCount} product(s) still use it.`,
+      });
+    }
+
+    const setting = await getOrCreateSettingDoc();
+    setting[settingKey] = (setting[settingKey] || []).filter(
+      (item) => String(item).trim() !== cleanVal,
+    );
+    await setting.save();
+
+    return res.json({ success: true, message: `"${cleanVal}" removed` });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+const renameProductAttribute = async (req, res) => {
+  try {
+    const { attribute, oldValue, newValue } = req.body;
+    const FIELD_MAP = {
+      brand: "brand",
+      frameShape: "opticalSpecs.frameShape",
+      material: "opticalSpecs.material",
+    };
+
+    const dbField = FIELD_MAP[attribute];
+    const settingKey = ATTR_SETTING_MAP[attribute];
+    if (!dbField || !settingKey) {
+      return res.status(400).json({
+        success: false,
+        message: "Attribute must be brand, frameShape, or material",
+      });
+    }
+
+    const fromVal = String(oldValue || "").trim();
+    const toVal = String(newValue || "").trim();
+    if (!fromVal || !toVal) {
+      return res.status(400).json({
+        success: false,
+        message: "Both current value and new value are required",
+      });
+    }
+
+    const result = await Product.updateMany(
+      { [dbField]: fromVal },
+      { $set: { [dbField]: toVal } },
+    );
+
+    const setting = await getOrCreateSettingDoc();
+    const list = Array.isArray(setting[settingKey]) ? setting[settingKey] : [];
+    const nextList = list.map((item) =>
+      String(item).trim() === fromVal ? toVal : item,
+    );
+    if (!nextList.some((item) => String(item).trim().toLowerCase() === toVal.toLowerCase())) {
+      nextList.push(toVal);
+    }
+    setting[settingKey] = [...new Set(nextList)];
+    await setting.save();
+
+    const updatedProducts = await Product.find({ [dbField]: toVal }).populate(
+      "categoryId",
+      "name slug domainType taxPercentage",
+    );
+    for (const prod of updatedProducts) {
+      emitProductUpdated(prod);
+    }
+
+    await recordAudit({
+      actor: req.user,
+      action: "RENAME_ATTRIBUTE",
+      targetType: "PRODUCT",
+      details: {
+        attribute,
+        from: fromVal,
+        to: toVal,
+        updatedCount: result.modifiedCount || 0,
+      },
+    });
+
+    return res.json({
+      success: true,
+      updatedCount: result.modifiedCount || 0,
+    });
   } catch (err) {
     return res.status(500).json({ success: false, message: err.message });
   }
@@ -137,9 +484,39 @@ const getProductById = async (req, res) => {
   }
 };
 
+const syncVariantStockTotal = (payload) => {
+  if (!Array.isArray(payload.colorVariants) || payload.colorVariants.length === 0) {
+    return;
+  }
+  const hasPerVariantStock = payload.colorVariants.some(
+    (v) => v.stockQuantity !== null && v.stockQuantity !== undefined && v.stockQuantity !== "",
+  );
+  if (hasPerVariantStock) {
+    payload.colorVariants = payload.colorVariants.map((v) => ({
+      ...v,
+      stockQuantity:
+        v.stockQuantity !== null && v.stockQuantity !== undefined && v.stockQuantity !== ""
+          ? Math.max(0, Number(v.stockQuantity))
+          : 0,
+      priceOverride:
+        v.priceOverride !== null && v.priceOverride !== undefined && v.priceOverride !== ""
+          ? Math.max(0, Number(v.priceOverride))
+          : null,
+    }));
+    payload.stockQuantity = payload.colorVariants.reduce(
+      (sum, v) => sum + Number(v.stockQuantity || 0),
+      0,
+    );
+  }
+};
+
 const createProduct = async (req, res) => {
   try {
     const { recordStockExpense, ...productData } = req.body;
+    if (Array.isArray(productData.images)) {
+      productData.images = await normalizeProductImages(productData.images);
+    }
+    syncVariantStockTotal(productData);
     const product = await Product.create(productData);
     const populated = await Product.findById(product._id).populate(
       "categoryId",
@@ -190,6 +567,11 @@ const updateProduct = async (req, res) => {
       stockPurchaseTotal,
       ...updatePayload
     } = req.body;
+
+    if (Array.isArray(updatePayload.images)) {
+      updatePayload.images = await normalizeProductImages(updatePayload.images);
+    }
+    syncVariantStockTotal(updatePayload);
 
     const previousStock = Number(existing.stockQuantity || 0);
     const nextStock =
@@ -322,6 +704,25 @@ const deleteProduct = async (req, res) => {
     if (!deleted) {
       return res.status(404).json({ success: false, message: "Product not found" });
     }
+
+    // Remove associated Cloudinary images cleanly (best-effort)
+    if (isCloudinaryConfigured()) {
+      const urls = [
+        ...(Array.isArray(deleted.images) ? deleted.images : []),
+        ...(Array.isArray(deleted.colorVariants)
+          ? deleted.colorVariants.flatMap((v) => [v?.imageFront, v?.imageSide])
+          : []),
+      ].filter(Boolean);
+
+      const publicIds = [
+        ...new Set(urls.map(extractCloudinaryPublicId).filter(Boolean)),
+      ];
+
+      await Promise.allSettled(
+        publicIds.map((pid) => removeCloudinaryImage(pid)),
+      );
+    }
+
     emitProductDeleted(req.params.id);
     await recordAudit({
       actor: req.user,
@@ -339,8 +740,15 @@ const deleteProduct = async (req, res) => {
 module.exports = {
   getCategories,
   createCategory,
+  updateCategory,
+  deleteCategory,
+  getProductAttributes,
+  addProductAttribute,
+  deleteProductAttribute,
+  renameProductAttribute,
   getProducts,
   getProductById,
+  uploadProductImage,
   createProduct,
   updateProduct,
   bulkUpdatePrices,

@@ -123,7 +123,7 @@ export default function Home() {
             <p className="bg-gradient-to-r from-[#00D4FF] to-[#A855F7] bg-clip-text text-xs font-bold tracking-widest text-transparent uppercase">
               Curated Departments
             </p>
-            <h2 className="font-serif-display mt-1 text-2xl font-bold text-slate-900 sm:text-4xl">
+            <h2 className="font-serif-display mt-1 text-2xl font-bold text-[#1E3A8A] sm:text-4xl">
               Crafted for Every Perspective
             </h2>
           </div>
@@ -135,7 +135,7 @@ export default function Home() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
           {[
             {
               title: "Glasses",
@@ -179,7 +179,7 @@ export default function Home() {
                   <p className="text-[11px] font-semibold text-[#00D4FF]">
                     {cat.subtitle}
                   </p>
-                  <h3 className="font-serif-display text-2xl font-bold">
+                  <h3 className="font-serif-display text-2xl font-bold text-white">
                     {cat.title}
                   </h3>
                 </div>
@@ -199,12 +199,12 @@ export default function Home() {
             <p className="bg-gradient-to-r from-[#00D4FF] to-[#A855F7] bg-clip-text text-xs font-bold tracking-widest text-transparent uppercase">
               Live Boutique Feed
             </p>
-            <h2 className="font-serif-display mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">
+            <h2 className="font-serif-display mt-1 text-2xl font-bold text-[#1E3A8A] sm:text-3xl">
               Signature Eyewear Selection
             </h2>
           </div>
 
-          <div className="flex flex-wrap gap-1.5 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xs sm:rounded-full">
+          <div className="flex max-w-full flex-nowrap gap-1 overflow-x-auto rounded-full border border-slate-200 bg-white p-1.5 shadow-xs sm:gap-1.5">
             {[
               { id: "ALL", label: "Featured" },
               { id: "GLASSES", label: "Glasses" },
@@ -215,7 +215,7 @@ export default function Home() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`rounded-full px-4 py-2 text-xs font-bold transition sm:px-5 ${
+                className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-bold transition sm:px-5 ${
                   activeTab === tab.id
                     ? "bg-[#090B10] text-white shadow-sm"
                     : "text-slate-600 hover:text-slate-900"
@@ -227,7 +227,7 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
           {showcasedProducts.map((prod) => (
             <ProductCard
               key={prod._id}
@@ -248,7 +248,7 @@ export default function Home() {
             <p className="bg-gradient-to-r from-[#00D4FF] to-[#A855F7] bg-clip-text text-xs font-bold tracking-widest text-transparent uppercase">
               Tailored Geometry
             </p>
-            <h2 className="font-serif-display mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">
+            <h2 className="font-serif-display mt-1 text-2xl font-bold text-[#1E3A8A] sm:text-3xl">
               Discover Your Ideal Frame Shape
             </h2>
           </div>
@@ -260,17 +260,19 @@ export default function Home() {
               { shape: "Aviator", subtitle: "Double-Bridge Icon" },
               { shape: "Cat-Eye", subtitle: "Sculpted Lift" },
               { shape: "Geometric", subtitle: "Avant-Garde Rimless" },
-            ].map((item) => (
+            ].map((item, idx) => (
               <button
                 key={item.shape}
                 type="button"
                 onClick={() =>
                   jumpTo("OPTICAL", "ALL", { frameShape: item.shape })
                 }
-                className="group rounded-3xl border border-slate-200 bg-[#F8FAFC] p-5 text-left transition duration-300 hover:-translate-y-1.5 hover:border-[#00D4FF] hover:bg-white hover:shadow-xl sm:p-6"
+                className={`group rounded-3xl border border-slate-200 bg-[#F8FAFC] p-4 text-left transition duration-300 hover:-translate-y-1.5 hover:border-[#00D4FF] hover:bg-white hover:shadow-xl sm:p-6 ${
+                  idx === 4 ? "col-span-2 sm:col-span-1" : ""
+                }`}
               >
                 <Eye className="mb-4 h-6 w-6 text-[#06B6D4] transition duration-300 group-hover:scale-110" />
-                <p className="font-serif-display text-lg font-bold text-slate-900">
+                <p className="font-serif-display text-lg font-bold text-[#1C1F26]">
                   {item.shape}
                 </p>
                 <p className="mt-1 text-xs text-stone-500">{item.subtitle}</p>
@@ -288,7 +290,7 @@ export default function Home() {
               <p className="bg-gradient-to-r from-[#00D4FF] to-[#A855F7] bg-clip-text text-xs font-bold tracking-widest text-transparent uppercase">
                 Verified Client Reflections
               </p>
-              <h2 className="font-serif-display mt-1 text-2xl font-bold text-slate-900 sm:text-4xl">
+              <h2 className="font-serif-display mt-1 text-2xl font-bold text-[#1E3A8A] sm:text-4xl">
                 Loved Across Pakistan
               </h2>
             </div>
@@ -300,7 +302,7 @@ export default function Home() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
             {featuredReviews.map((rev) => (
               <div
                 key={rev._id}
@@ -326,7 +328,7 @@ export default function Home() {
                   </div>
 
                   {rev.title && (
-                    <h4 className="font-serif-display text-lg font-bold text-stone-900">
+                    <h4 className="font-serif-display text-lg font-bold text-[#1C1F26]">
                       {rev.title}
                     </h4>
                   )}
@@ -336,7 +338,7 @@ export default function Home() {
                 </div>
 
                 <div className="mt-6 border-t border-stone-100 pt-4">
-                  <p className="text-xs font-bold text-stone-900">
+                  <p className="text-xs font-bold text-[#1C1F26]">
                     {rev.customerName}{" "}
                     <span className="font-normal text-stone-400">
                       • {rev.customerCity || "Pakistan"}

@@ -4,6 +4,7 @@ const http = require("http");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
 const passport = require("passport");
+const fileupload = require("express-fileupload");
 
 const { connectDB } = require("./config/db");
 const { corsOptions } = require("./config/cors");
@@ -24,6 +25,11 @@ app.options("*", cors(corsOptions));
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
+app.use(
+  fileupload({
+    useTempFiles: false,
+  }),
+);
 
 initializePassport(passport);
 app.use(passport.initialize());
@@ -32,7 +38,7 @@ app.use(passport.initialize());
 app.get("/", (req, res) => {
   res.json({
     status: "ok",
-    service: "Hybrid RMS & Optician E-Commerce Backend",
+    service: "Concept Eye Wear POS & E-Commerce Backend",
     timestamp: new Date().toISOString(),
   });
 });
@@ -50,7 +56,7 @@ const startServer = async () => {
   await connectDB();
   await seedIfEmpty();
   server.listen(PORT, () => {
-    console.log(`Hybrid RMS & Optician Server running on port ${PORT}`);
+    console.log(`Concept Eye Wear Server running on port ${PORT}`);
   });
 };
 

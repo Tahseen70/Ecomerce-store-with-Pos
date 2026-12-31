@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import { useSelector } from "react-redux";
+import { Link, useSearchParams } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 import {
   Search,
   Package,
@@ -9,8 +9,11 @@ import {
   Truck,
   Sparkles,
   AlertCircle,
+  User,
+  ArrowRight,
 } from "lucide-react";
 import storefrontApi from "../services/storefrontApi";
+import { fetchCustomerProfile } from "../features/customerAuthSlice";
 
 const STEPS = [
   { id: "CONFIRMED", label: "Order Confirmed", icon: CheckCircle2 },
@@ -20,10 +23,21 @@ const STEPS = [
 ];
 
 export default function TrackOrder() {
+  const dispatch = useDispatch();
   const [searchParams] = useSearchParams();
   const currencySymbol = useSelector(
     (state) => state.catalog.storeSettings?.currencySymbol || "Rs.",
   );
+  const { isAuthenticated, customer, orderHistory } = useSelector(
+    (state) => state.customerAuth,
+  );
+
+  const openOrders = isAuthenticated
+    ? (orderHistory || []).filter(
+        (ord) =>
+          ord.orderStatus !== "COMPLETED" && ord.orderStatus !== "CANCELLED",
+      )
+    : [];
 
   const [orderNumber, setOrderNumber] = useState(
     searchParams.get("orderNumber") || "",
@@ -62,7 +76,10 @@ export default function TrackOrder() {
     if (initialOrd && initialContact) {
       lookupOrder(initialOrd, initialContact);
     }
-  }, []);
+    if (isAuthenticated) {
+      dispatch(fetchCustomerProfile());
+    }
+  }, [dispatch, isAuthenticated]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -79,7 +96,7 @@ export default function TrackOrder() {
         <p className="bg-gradient-to-r from-[#00D4FF] to-[#A855F7] bg-clip-text text-xs font-bold tracking-widest text-transparent uppercase">
           Guest &amp; Member Order Lookup
         </p>
-        <h1 className="font-serif-display mt-1 text-3xl font-bold text-stone-900 sm:text-4xl">
+        <h1 className="font-serif-display mt-1 text-3xl font-bold text-[#1E3A8A] sm:text-4xl">
           Track Your Order
         </h1>
         <p className="mt-2 text-sm text-stone-600">
@@ -135,6 +152,130 @@ export default function TrackOrder() {
         )}
       </form>
 
+      {/* Open Orders (Logged In) or Sign-In Prompt (Logged Out) */}
+      <section className="mt-6">
+        {isAuthenticated ? (
+          <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-serif-display text-lg font-bold text-[#1E3A8A]">
+                  Open &amp; Pending Approval Orders ({openOrders.length})
+                </h2>
+                <p className="text-xs text-stone-500">
+                  Includes orders awaiting payment approval and orders in progress. Select one to view live tracking details.
+                </p>
+              </div>
+              <Link
+                to="/account"
+                className="inline-flex items-center gap-1 text-xs font-bold text-[#06B6D4] hover:underline"
+              >
+                All Orders
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
+            {openOrders.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-stone-200 bg-stone-50 p-5 text-center text-xs text-stone-500">
+                No open or pending approval orders right now. You can view completed or past orders in{" "}
+                <Link to="/account" className="font-bold text-[#06B6D4] hover:underline">
+                  your account
+                </Link>
+                .
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {openOrders.map((ord) => {
+                  const isActive = order?.orderNumber === ord.orderNumber;
+                  const ordContact =
+                    ord.customerDetails?.phone ||
+                    ord.customerDetails?.email ||
+                    customer?.phone ||
+                    customer?.email ||
+                    "";
+                  return (
+                    <button
+                      key={ord._id || ord.orderNumber}
+                      type="button"
+                      onClick={() => {
+                        setOrderNumber(ord.orderNumber);
+                        setContact(ordContact);
+                        lookupOrder(ord.orderNumber, ordContact);
+                      }}
+                      className={`flex w-full cursor-pointer flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 text-left transition ${
+                        isActive
+                          ? "border-[#06B6D4] bg-cyan-50/60"
+                          : "border-stone-200 bg-stone-50 hover:border-[#06B6D4]/60"
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono-num text-sm font-extrabold text-[#1C1F26]">
+                            #{ord.orderNumber}
+                          </span>
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
+                              ord.orderStatus === "PENDING_PAYMENT"
+                                ? "bg-amber-100 text-amber-800"
+                                : "bg-cyan-100 text-cyan-900"
+                            }`}
+                          >
+                            {ord.orderStatus === "PENDING_PAYMENT"
+                              ? "Pending Approval"
+                              : ord.orderStatus}
+                          </span>
+                          {ord.paymentReference && (
+                            <span className="font-mono-num rounded-full bg-cyan-50 px-2 py-0.5 text-[10px] font-semibold text-cyan-800">
+                              TXN: {ord.paymentReference}
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-1 text-[11px] text-stone-500">
+                          {new Date(ord.createdAt).toLocaleDateString()} •{" "}
+                          {ord.items?.length || 0} item
+                          {(ord.items?.length || 0) === 1 ? "" : "s"}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="font-mono-num text-sm font-bold text-[#1C1F26]">
+                          {currencySymbol} {Number(ord.grandTotal).toLocaleString()}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-[#06B6D4]">
+                          Track
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="flex flex-col items-center justify-between gap-4 rounded-3xl border border-stone-200 bg-white p-5 text-center shadow-sm sm:flex-row sm:p-6 sm:text-left">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-cyan-50 text-[#06B6D4]">
+                <User className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="text-sm font-bold text-[#1C1F26]">
+                  Have an account?
+                </h2>
+                <p className="text-xs text-stone-500">
+                  Log in to continue and automatically see all your open orders here.
+                </p>
+              </div>
+            </div>
+            <Link
+              to="/account"
+              className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-[#1C1F26] px-5 text-xs font-bold tracking-wider text-white uppercase transition hover:bg-gradient-to-r hover:from-[#00D4FF] hover:to-[#3B82F6]"
+            >
+              Log In to Continue
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        )}
+      </section>
+
       {order && (
         <div className="mt-8 space-y-6 rounded-3xl border border-stone-200 bg-white p-5 shadow-lg sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-4">
@@ -151,16 +292,51 @@ export default function TrackOrder() {
               className={`rounded-full px-3.5 py-1 text-xs font-bold uppercase ${
                 order.orderStatus === "CANCELLED"
                   ? "bg-rose-100 text-rose-800"
-                  : order.orderStatus === "COMPLETED"
-                    ? "bg-emerald-100 text-emerald-800"
-                    : "bg-cyan-100 text-cyan-900"
+                  : order.orderStatus === "PENDING_PAYMENT"
+                    ? "bg-amber-100 text-amber-800"
+                    : order.orderStatus === "COMPLETED"
+                      ? "bg-emerald-100 text-emerald-800"
+                      : "bg-cyan-100 text-cyan-900"
               }`}
             >
-              {order.orderStatus}
+              {order.orderStatus === "PENDING_PAYMENT"
+                ? "Awaiting Payment Check"
+                : order.orderStatus}
             </span>
           </div>
 
-          {order.orderStatus !== "CANCELLED" && (
+          {order.orderStatus === "PENDING_PAYMENT" && (
+            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
+              <p className="font-bold">Advance Bank Payment Under Review</p>
+              <p className="mt-1">
+                We received your confirmation for{" "}
+                <strong className="font-mono-num">
+                  {currencySymbol}{" "}
+                  {Number(order.advancePaymentAmount || 0).toLocaleString()}
+                </strong>{" "}
+                ({order.advancePaymentPercent}%). Our team will check our bank
+                account and accept your order shortly.
+              </p>
+              {order.paymentReference && (
+                <p className="mt-1 text-[11px] text-amber-800">
+                  Reference:{" "}
+                  <span className="font-mono-num font-bold">
+                    {order.paymentReference}
+                  </span>
+                </p>
+              )}
+            </div>
+          )}
+
+          {order.orderStatus === "CANCELLED" && order.paymentRejectionReason && (
+            <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800">
+              <p className="font-bold">Payment Verification Failed</p>
+              <p className="mt-1">{order.paymentRejectionReason}</p>
+            </div>
+          )}
+
+          {order.orderStatus !== "CANCELLED" &&
+            order.orderStatus !== "PENDING_PAYMENT" && (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {STEPS.map((st, idx) => {
                 const Icon = st.icon;
@@ -203,7 +379,7 @@ export default function TrackOrder() {
                   {(order.items || []).map((it, idx) => (
                     <tr key={idx}>
                       <td className="px-4 py-3">
-                        <p className="font-bold text-stone-900">
+                        <p className="font-bold text-[#1C1F26]">
                           {it.nameSnapshot}
                         </p>
                         {it.variantColor && (
@@ -225,11 +401,32 @@ export default function TrackOrder() {
               </table>
             </div>
 
-            <div className="mt-4 flex items-center justify-between border-t border-stone-100 pt-3 text-sm font-extrabold text-stone-900">
-              <span>Grand Total</span>
-              <span className="font-mono-num text-base text-[#06B6D4]">
-                {currencySymbol} {Number(order.grandTotal).toLocaleString()}
-              </span>
+            <div className="mt-4 space-y-1.5 border-t border-stone-100 pt-3">
+              <div className="flex items-center justify-between text-sm font-extrabold text-stone-900">
+                <span>Grand Total</span>
+                <span className="font-mono-num text-base text-[#06B6D4]">
+                  {currencySymbol} {Number(order.grandTotal).toLocaleString()}
+                </span>
+              </div>
+              {order.advancePaymentPercent > 0 && (
+                <>
+                  <div className="flex items-center justify-between text-xs text-stone-600">
+                    <span>Advance ({order.advancePaymentPercent}%)</span>
+                    <span className="font-mono-num font-bold">
+                      {currencySymbol}{" "}
+                      {Number(order.advancePaymentAmount || 0).toLocaleString()}{" "}
+                      ({order.paymentStatus})
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs text-stone-600">
+                    <span>Remaining Balance</span>
+                    <span className="font-mono-num font-bold">
+                      {currencySymbol}{" "}
+                      {Number(order.remainingAmount || 0).toLocaleString()}
+                    </span>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>

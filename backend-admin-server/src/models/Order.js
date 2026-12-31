@@ -125,12 +125,46 @@ const OrderSchema = new mongoose.Schema(
     },
     paymentStatus: {
       type: String,
-      enum: ["PAID", "PENDING", "REFUNDED"],
+      enum: ["PAID", "PARTIAL", "PENDING", "PENDING_VERIFICATION", "REJECTED", "REFUNDED"],
       default: "PAID",
+    },
+    advancePaymentPercent: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 100,
+    },
+    advancePaymentAmount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    remainingAmount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    paymentReference: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    customerMarkedPaidAt: {
+      type: Date,
+      default: null,
+    },
+    paymentVerifiedAt: {
+      type: Date,
+      default: null,
+    },
+    paymentRejectionReason: {
+      type: String,
+      default: "",
+      trim: true,
     },
     orderStatus: {
       type: String,
-      enum: ["CONFIRMED", "PROCESSING", "READY", "COMPLETED", "CANCELLED"],
+      enum: ["PENDING_PAYMENT", "CONFIRMED", "PROCESSING", "READY", "COMPLETED", "CANCELLED"],
       default: "COMPLETED",
     },
   },

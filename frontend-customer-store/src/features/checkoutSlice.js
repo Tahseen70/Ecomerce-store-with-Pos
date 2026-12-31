@@ -4,7 +4,16 @@ import { clearCart } from "./cartSlice";
 
 export const submitCustomerOrder = createAsyncThunk(
   "checkout/submitCustomerOrder",
-  async ({ customerDetails, deliveryMode, paymentMethod }, { getState, dispatch, rejectWithValue }) => {
+  async (
+    {
+      customerDetails,
+      deliveryMode,
+      paymentMethod,
+      advancePaymentMarkedPaid = false,
+      paymentReference = "",
+    },
+    { getState, dispatch, rejectWithValue },
+  ) => {
     try {
       const { cart } = getState();
       if (!cart.items.length) {
@@ -23,6 +32,8 @@ export const submitCustomerOrder = createAsyncThunk(
         customerDetails,
         deliveryMode,
         paymentMethod: paymentMethod || "ONLINE",
+        advancePaymentMarkedPaid,
+        paymentReference,
       };
 
       const { data } = await storefrontApi.post("/orders/storefront", payload);

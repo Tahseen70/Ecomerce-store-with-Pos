@@ -45,10 +45,22 @@ export default function ProductDetail() {
     product.images?.[0] ||
     "https://images.unsplash.com/photo-1574258495973-f010dfbb5371?auto=format&fit=crop&w=1000&q=80";
 
+  const variantPrice =
+    activeVariant?.priceOverride !== null &&
+    activeVariant?.priceOverride !== undefined
+      ? Number(activeVariant.priceOverride)
+      : null;
   const effectivePrice =
-    product.salePrice !== null && product.salePrice !== undefined
-      ? product.salePrice
-      : product.basePrice;
+    variantPrice !== null
+      ? variantPrice
+      : product.salePrice !== null && product.salePrice !== undefined
+        ? product.salePrice
+        : product.basePrice;
+  const activeStock =
+    activeVariant?.stockQuantity !== null &&
+    activeVariant?.stockQuantity !== undefined
+      ? Number(activeVariant.stockQuantity)
+      : Number(product.stockQuantity || 0);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
@@ -77,7 +89,7 @@ export default function ProductDetail() {
             <p className="text-xs font-bold tracking-widest text-[#06B6D4] uppercase">
               {product.brand} • SKU {product.sku}
             </p>
-            <h1 className="font-serif-display mt-2 text-2xl font-bold text-stone-900 sm:text-4xl">
+            <h1 className="font-serif-display mt-2 text-2xl font-bold text-[#1E3A8A] sm:text-4xl">
               {product.name}
             </h1>
 
@@ -92,9 +104,9 @@ export default function ProductDetail() {
                     {currencySymbol} {Number(product.basePrice).toLocaleString()}
                   </span>
                 )}
-              <span className="ml-2 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-900">
-                {product.stockQuantity > 0
-                  ? `${product.stockQuantity} In Stock`
+              <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-900">
+                {activeStock > 0
+                  ? `${activeStock} In Stock`
                   : "Out of Stock"}
               </span>
             </div>
@@ -160,20 +172,29 @@ export default function ProductDetail() {
           </div>
 
           <div className="space-y-3 pt-4">
+            {activeStock <= 0 && (
+              <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-center text-xs font-bold text-rose-700">
+                {activeVariant?.colorName
+                  ? `${activeVariant.colorName} is currently out of stock`
+                  : "Currently out of stock"}
+              </p>
+            )}
             {product.requiresPrescription ? (
               <button
                 type="button"
-                disabled={product.stockQuantity <= 0}
+                disabled={activeStock <= 0}
                 onClick={() => setConfigOpen(true)}
-                className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#090B10] text-xs font-bold tracking-widest text-white uppercase shadow-xl transition hover:bg-[#3B82F6] disabled:opacity-40"
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#090B10] px-4 text-xs font-bold tracking-widest text-white uppercase shadow-xl transition hover:bg-[#3B82F6] disabled:opacity-40 sm:h-14"
               >
                 <Sparkles className="h-4 w-4 text-[#06B6D4]" />
-                Configure Prescription & Lenses
+                {activeStock <= 0
+                  ? "Out of Stock"
+                  : "Configure Prescription & Lenses"}
               </button>
             ) : (
               <button
                 type="button"
-                disabled={product.stockQuantity <= 0}
+                disabled={activeStock <= 0}
                 onClick={() =>
                   dispatch(
                     addToCart({
@@ -183,10 +204,10 @@ export default function ProductDetail() {
                     }),
                   )
                 }
-                className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#090B10] text-xs font-bold tracking-widest text-white uppercase shadow-xl transition hover:bg-[#3B82F6] disabled:opacity-40"
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#090B10] px-4 text-xs font-bold tracking-widest text-white uppercase shadow-xl transition hover:bg-[#3B82F6] disabled:opacity-40 sm:h-14"
               >
                 <ShoppingBag className="h-4 w-4" />
-                Add to Cart
+                {activeStock <= 0 ? "Out of Stock" : "Add to Cart"}
               </button>
             )}
             <p className="flex items-center justify-center gap-1.5 text-xs text-stone-500">

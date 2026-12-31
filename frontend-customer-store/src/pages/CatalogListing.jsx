@@ -5,6 +5,7 @@ import { setFilterCriteria, setSearchQuery } from "../features/catalogSlice";
 import FrameFilters from "../components/FrameFilters";
 import ProductCard from "../components/ProductCard";
 import LensConfigurator from "../components/LensConfigurator";
+import CustomSelect from "../components/CustomSelect";
 
 export default function CatalogListing() {
   const dispatch = useDispatch();
@@ -25,7 +26,7 @@ export default function CatalogListing() {
           <p className="text-xs font-bold tracking-widest text-[#06B6D4] uppercase">
             Concept Eye Wear Collection
           </p>
-          <h1 className="font-serif-display text-2xl font-bold text-stone-900 sm:text-3xl">
+          <h1 className="font-serif-display text-2xl font-bold text-[#1E3A8A] sm:text-3xl">
             Optical &amp; Eyewear Catalog ({products.length})
           </h1>
         </div>
@@ -42,29 +43,34 @@ export default function CatalogListing() {
             />
           </div>
 
-          <select
+          <CustomSelect
             value={activeFilters.domainType}
-            onChange={(e) =>
-              dispatch(setFilterCriteria({ domainType: e.target.value }))
+            onChange={(val) =>
+              dispatch(setFilterCriteria({ domainType: val }))
             }
-            className="h-11 flex-1 rounded-full border border-stone-300 bg-white px-4 text-xs font-semibold sm:flex-none"
-          >
-            <option value="ALL">All Categories</option>
-            <option value="OPTICAL">Optical &amp; Eyewear</option>
-            <option value="RMS">Accessories &amp; Care</option>
-          </select>
+            ariaLabel="Filter by category"
+            className="min-w-0 flex-1 sm:w-48 sm:flex-none"
+            triggerClassName="h-11 rounded-full px-4 text-xs"
+            options={[
+              { value: "ALL", label: "All Categories" },
+              { value: "OPTICAL", label: "Optical & Eyewear" },
+              { value: "RMS", label: "Accessories" },
+            ]}
+          />
 
-          <select
+          <CustomSelect
             value={activeFilters.sortBy}
-            onChange={(e) =>
-              dispatch(setFilterCriteria({ sortBy: e.target.value }))
-            }
-            className="h-11 flex-1 rounded-full border border-stone-300 bg-white px-4 text-xs font-semibold sm:flex-none"
-          >
-            <option value="FEATURED">Sort: Featured</option>
-            <option value="PRICE_ASC">Price: Low to High</option>
-            <option value="PRICE_DESC">Price: High to Low</option>
-          </select>
+            onChange={(val) => dispatch(setFilterCriteria({ sortBy: val }))}
+            ariaLabel="Sort products"
+            align="right"
+            className="min-w-0 flex-1 sm:w-48 sm:flex-none"
+            triggerClassName="h-11 rounded-full px-4 text-xs"
+            options={[
+              { value: "FEATURED", label: "Sort: Featured" },
+              { value: "PRICE_ASC", label: "Price: Low to High" },
+              { value: "PRICE_DESC", label: "Price: High to Low" },
+            ]}
+          />
 
           <button
             type="button"
@@ -91,7 +97,7 @@ export default function CatalogListing() {
             </div>
           ) : products.length === 0 ? (
             <div className="rounded-3xl border border-stone-200 bg-white p-16 text-center">
-              <p className="font-serif-display text-xl text-stone-800">
+              <p className="font-serif-display text-xl text-[#1C1F26]">
                 No items match your current filters
               </p>
               <p className="mt-1 text-xs text-stone-500">

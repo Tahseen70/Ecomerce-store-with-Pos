@@ -10,6 +10,8 @@ import {
   Check,
   Radio,
   FolderPlus,
+  Tags,
+  AlertTriangle,
 } from "lucide-react";
 import {
   fetchProducts,
@@ -24,6 +26,8 @@ import {
   CategoryFormModal,
   ProductFormModal,
 } from "../components/Modals";
+import CustomSelect from "../components/CustomSelect";
+import ManageAttributesModal from "../components/ManageAttributesModal";
 
 export default function InventoryCatalog() {
   const dispatch = useDispatch();
@@ -41,10 +45,14 @@ export default function InventoryCatalog() {
   const [brandFilter, setBrandFilter] = useState("ALL");
   const [shapeFilter, setShapeFilter] = useState("ALL");
   const [materialFilter, setMaterialFilter] = useState("ALL");
+  const [lowStockOnly, setLowStockOnly] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [categoryModalOpen, setCategoryModalOpen] = useState(false);
   const [bulkModalOpen, setBulkModalOpen] = useState(false);
+  const [manageAttrsOpen, setManageAttrsOpen] = useState(false);
+  const [deletingProduct, setDeletingProduct] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [inlineDraft, setInlineDraft] = useState({});
 
   useEffect(() => {
@@ -84,6 +92,19 @@ export default function InventoryCatalog() {
     [allProducts],
   );
 
+  const lowStockProducts = useMemo(
+    () =>
+      allProducts
+        .filter(
+          (p) =>
+            Number(p.stockQuantity || 0) <= Number(p.lowStockThreshold ?? 5),
+        )
+        .sort(
+          (a, b) => Number(a.stockQuantity || 0) - Number(b.stockQuantity || 0),
+        ),
+    [allProducts],
+  );
+
   const products = useMemo(() => {
     const q = search.trim().toLowerCase();
     return allProducts.filter((p) => {
@@ -94,6 +115,11 @@ export default function InventoryCatalog() {
       if (shapeFilter !== "ALL" && p.opticalSpecs?.frameShape !== shapeFilter)
         return false;
       if (materialFilter !== "ALL" && p.opticalSpecs?.material !== materialFilter)
+        return false;
+      if (
+        lowStockOnly &&
+        Number(p.stockQuantity || 0) > Number(p.lowStockThreshold ?? 5)
+      )
         return false;
       if (!q) return true;
       return (
@@ -110,6 +136,7 @@ export default function InventoryCatalog() {
     brandFilter,
     shapeFilter,
     materialFilter,
+    lowStockOnly,
   ]);
 
   const handleQuickSave = async (prod) => {
@@ -159,10 +186,18 @@ export default function InventoryCatalog() {
               <button
                 type="button"
                 onClick={() => setCategoryModalOpen(true)}
-                className="flex h-10 items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3.5 text-xs font-bold text-cyan-300 hover:border-cyan-500"
+                className="flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3.5 text-xs font-bold text-cyan-300 transition hover:border-cyan-500"
               >
                 <FolderPlus className="h-4 w-4" />
                 Add Category
+              </button>
+              <button
+                type="button"
+                onClick={() => setManageAttrsOpen(true)}
+                className="flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3.5 text-xs font-bold text-emerald-300 transition hover:border-emerald-500"
+              >
+                <Tags className="h-4 w-4" />
+                Manage Attributes
               </button>
               <button
                 type="button"
@@ -184,6 +219,88 @@ export default function InventoryCatalog() {
           )}
         </div>
       </div>
+
+      {/* Low Stock Watchlist */}
+      {lowStockProducts.length > 0 && (
+        <div className="rounded-2xl border border-amber-500/25 bg-gradient-to-br from-slate-900 to-amber-950/20 p-4">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-sm font-bold text-white">
+              <AlertTriangle className="h-4 w-4 text-amber-400" />
+              Low Stock Watchlist
+              <span className="rounded-md bg-amber-500/15 px-2 py-0.5 font-mono-num text-[10px] font-bold text-amber-300">
+                {lowStockProducts.length}
+              </span>
+            </h2>
+            <button
+              type="button"
+              onClick={() => setLowStockOnly((v) => !v)}
+              className={`h-8 cursor-pointer rounded-lg border px-3 text-xs font-bold transition ${
+                lowStockOnly
+                  ? "border-amber-400 bg-amber-500 text-slate-950"
+                  : "border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20"
+              }`}
+            >
+              {lowStockOnly ? "Showing Low Stock Only" : "Show Low Stock Only"}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {lowStockProducts.slice(0, 8).map((p) => {
+              const threshold = Math.max(1, Number(p.lowStockThreshold || 5));
+              const qty = Math.max(0, Number(p.stockQuantity || 0));
+              const pct = Math.min(100, Math.round((qty / threshold) * 100));
+              const isOut = qty === 0;
+              return (
+                <div
+                  key={p._id}
+                  className={`rounded-xl border p-3 text-xs ${
+                    isOut
+                      ? "border-rose-500/30 bg-rose-950/25"
+                      : "border-amber-500/20 bg-slate-950/80"
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate font-bold text-slate-100">
+                        {p.name}
+                      </p>
+                      <p className="mt-0.5 font-mono-num text-[10px] text-slate-400">
+                        {p.sku} •{" "}
+                        {p.domainType === "RMS" ? "ACCESSORIES" : "OPTICAL"}
+                      </p>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-lg px-2 py-0.5 font-mono-num text-[10px] font-bold ${
+                        isOut
+                          ? "bg-rose-500/20 text-rose-300"
+                          : "bg-amber-500/15 text-amber-300"
+                      }`}
+                    >
+                      {isOut ? "OUT" : `${qty} left`}
+                    </span>
+                  </div>
+                  <div className="mt-2 space-y-1">
+                    <div className="flex justify-between text-[10px] text-slate-500">
+                      <span>Reorder level</span>
+                      <span className="font-mono-num text-slate-300">
+                        {qty} / {threshold}
+                      </span>
+                    </div>
+                    <div className="h-1.5 overflow-hidden rounded-full bg-slate-800">
+                      <div
+                        className={`h-full rounded-full ${
+                          isOut ? "bg-rose-500" : "bg-amber-400"
+                        }`}
+                        style={{ width: `${Math.max(pct, isOut ? 0 : 6)}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Filters */}
       <div className="space-y-2.5 rounded-2xl border border-slate-800 bg-slate-900/60 p-3.5">
@@ -210,64 +327,57 @@ export default function InventoryCatalog() {
                     : "border border-slate-800 bg-slate-950 text-slate-400 hover:text-white"
                 }`}
               >
-                {d === "ALL" ? "All Domains" : d === "RMS" ? "Café / RMS" : "Optical"}
+                {d === "ALL" ? "All Types" : d === "RMS" ? "Accessories" : "Optical"}
               </button>
             ))}
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-          <select
+          <CustomSelect
             value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-            className="h-10 rounded-xl border border-slate-800 bg-slate-950 px-3 text-xs font-semibold text-slate-200"
-          >
-            <option value="ALL">All Categories</option>
-            {categories.map((c) => (
-              <option key={c._id} value={c._id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+            onChange={(val) => setCategoryFilter(val)}
+            ariaLabel="Filter by category"
+            triggerClassName="h-10 rounded-xl border-slate-800 px-3 text-xs"
+            options={[
+              { value: "ALL", label: "All Categories" },
+              ...categories.map((c) => ({ value: c._id, label: c.name })),
+            ]}
+          />
 
-          <select
+          <CustomSelect
             value={brandFilter}
-            onChange={(e) => setBrandFilter(e.target.value)}
-            className="h-10 rounded-xl border border-slate-800 bg-slate-950 px-3 text-xs font-semibold text-slate-200"
-          >
-            <option value="ALL">All Brands</option>
-            {brandOptions.map((b) => (
-              <option key={b} value={b}>
-                {b}
-              </option>
-            ))}
-          </select>
+            onChange={(val) => setBrandFilter(val)}
+            ariaLabel="Filter by brand"
+            triggerClassName="h-10 rounded-xl border-slate-800 px-3 text-xs"
+            options={[
+              { value: "ALL", label: "All Brands" },
+              ...brandOptions.map((b) => ({ value: b, label: b })),
+            ]}
+          />
 
-          <select
+          <CustomSelect
             value={shapeFilter}
-            onChange={(e) => setShapeFilter(e.target.value)}
-            className="h-10 rounded-xl border border-slate-800 bg-slate-950 px-3 text-xs font-semibold text-slate-200"
-          >
-            <option value="ALL">All Frame Shapes</option>
-            {shapeOptions.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
+            onChange={(val) => setShapeFilter(val)}
+            ariaLabel="Filter by frame shape"
+            triggerClassName="h-10 rounded-xl border-slate-800 px-3 text-xs"
+            options={[
+              { value: "ALL", label: "All Frame Shapes" },
+              ...shapeOptions.map((s) => ({ value: s, label: s })),
+            ]}
+          />
 
-          <select
+          <CustomSelect
             value={materialFilter}
-            onChange={(e) => setMaterialFilter(e.target.value)}
-            className="h-10 rounded-xl border border-slate-800 bg-slate-950 px-3 text-xs font-semibold text-slate-200"
-          >
-            <option value="ALL">All Materials</option>
-            {materialOptions.map((m) => (
-              <option key={m} value={m}>
-                {m}
-              </option>
-            ))}
-          </select>
+            onChange={(val) => setMaterialFilter(val)}
+            ariaLabel="Filter by material"
+            align="right"
+            triggerClassName="h-10 rounded-xl border-slate-800 px-3 text-xs"
+            options={[
+              { value: "ALL", label: "All Materials" },
+              ...materialOptions.map((m) => ({ value: m, label: m })),
+            ]}
+          />
         </div>
       </div>
 
@@ -302,7 +412,7 @@ export default function InventoryCatalog() {
                         : "bg-sky-500/15 text-sky-300"
                     }`}
                   >
-                    {prod.domainType}
+                    {prod.domainType === "RMS" ? "ACCESSORIES" : "OPTICAL"}
                   </span>
                 </div>
 
@@ -458,7 +568,7 @@ export default function InventoryCatalog() {
                               : "bg-sky-500/15 text-sky-300"
                           }`}
                         >
-                          {prod.domainType}
+                          {prod.domainType === "RMS" ? "ACCESSORIES" : "OPTICAL"}
                         </span>
                       </td>
                       <td className="px-4 py-3">
@@ -560,11 +670,8 @@ export default function InventoryCatalog() {
                           {role === "SUPER_ADMIN" && (
                             <button
                               type="button"
-                              onClick={async () => {
-                                await dispatch(deleteProduct(prod._id));
-                                toast.info("Product removed");
-                              }}
-                              className="flex h-9 w-9 items-center justify-center rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/30"
+                              onClick={() => setDeletingProduct(prod)}
+                              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg bg-rose-500/15 text-rose-400 transition hover:bg-rose-500/30"
                               title="Delete Product"
                             >
                               <Trash2 className="h-4 w-4" />
@@ -650,6 +757,76 @@ export default function InventoryCatalog() {
             }
           }}
         />
+      )}
+
+      {manageAttrsOpen && (
+        <ManageAttributesModal
+          categories={categories}
+          products={allProducts}
+          onClose={() => setManageAttrsOpen(false)}
+          onUpdated={() => dispatch(fetchProducts())}
+        />
+      )}
+
+      {/* Delete Product Confirmation Modal */}
+      {deletingProduct && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+          <div className="animate-dropdown-in w-full max-w-md rounded-2xl border border-slate-700/90 bg-slate-900 p-6 shadow-2xl">
+            <div className="flex items-start gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-500/15 text-rose-400 ring-1 ring-rose-500/30">
+                <Trash2 className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <h3 className="text-base font-extrabold text-white">
+                  Delete Product?
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-slate-400">
+                  Are you sure you want to permanently remove{" "}
+                  <strong className="text-white">{deletingProduct.name}</strong>{" "}
+                  <span className="font-mono-num text-slate-500">
+                    ({deletingProduct.sku})
+                  </span>
+                  ? This will also delete its uploaded images from Cloudinary
+                  and sync the removal to the storefront.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 flex justify-end gap-2.5">
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => setDeletingProduct(null)}
+                className="h-10 cursor-pointer rounded-xl border border-slate-700 bg-slate-950 px-4 text-xs font-bold text-slate-300 transition hover:border-slate-500 hover:text-white disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={async () => {
+                  try {
+                    setIsDeleting(true);
+                    const res = await dispatch(
+                      deleteProduct(deletingProduct._id),
+                    );
+                    if (deleteProduct.fulfilled.match(res)) {
+                      toast.success("Product and its images removed");
+                      setDeletingProduct(null);
+                    } else {
+                      toast.error(res.payload || "Failed to delete product");
+                    }
+                  } finally {
+                    setIsDeleting(false);
+                  }
+                }}
+                className="h-10 cursor-pointer rounded-xl bg-rose-600 px-5 text-xs font-bold text-white shadow-lg shadow-rose-600/25 transition hover:bg-rose-500 disabled:opacity-50"
+              >
+                {isDeleting ? "Deleting..." : "Yes, Delete Product"}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

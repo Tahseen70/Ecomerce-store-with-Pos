@@ -19,8 +19,8 @@ const recalculateTotals = (state) => {
   }
 
   state.subtotal = subtotal;
-  state.taxTotal = taxTotal;
-  state.grandTotal = round2(subtotal + taxTotal);
+  state.taxTotal = 0;
+  state.grandTotal = subtotal;
 };
 
 const cartSlice = createSlice({

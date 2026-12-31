@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const Order = require("../models/Order");
 const Product = require("../models/Product");
 const Expense = require("../models/Expense");
+const Setting = require("../models/Setting");
 const { buildDateRange } = require("./expenseController");
 const { emitStockChanged, emitOrderCreated } = require("../sockets");
 
@@ -26,6 +27,7 @@ const executeOrderWithAtomicStock = async ({
   discountValue = 0,
   paymentMethod = "CASH",
   payments = [],
+  advancePayment = null,
 }) => {
   if (!Array.isArray(items) || items.length === 0) {
     const err = new Error("Order must contain at least one item");
@@ -53,27 +55,73 @@ const executeOrderWithAtomicStock = async ({
 
     for (const reqItem of items) {
       const qty = Math.max(1, Number(reqItem.qty || reqItem.quantity || 1));
-      const product = await Product.findOneAndUpdate(
-        {
-          _id: reqItem.productId,
-          isActive: true,
-          stockQuantity: { $gte: qty },
-        },
-        { $inc: { stockQuantity: -qty } },
-        { new: true, ...sessionOpt },
-      );
+      const reqColor = String(reqItem.variantColor || "").trim();
+
+      // Check if this product tracks stock per color variant
+      const existingCheck = await Product.findById(reqItem.productId, null, sessionOpt);
+      const matchedVariant =
+        existingCheck && reqColor
+          ? (existingCheck.colorVariants || []).find(
+              (v) =>
+                String(v.colorName || "").trim().toLowerCase() ===
+                reqColor.toLowerCase(),
+            )
+          : null;
+      const tracksVariantStock =
+        matchedVariant &&
+        matchedVariant.stockQuantity !== null &&
+        matchedVariant.stockQuantity !== undefined;
+
+      const product = tracksVariantStock
+        ? await Product.findOneAndUpdate(
+            {
+              _id: reqItem.productId,
+              isActive: true,
+              colorVariants: {
+                $elemMatch: {
+                  _id: matchedVariant._id,
+                  stockQuantity: { $gte: qty },
+                },
+              },
+            },
+            {
+              $inc: {
+                stockQuantity: -qty,
+                "colorVariants.$.stockQuantity": -qty,
+              },
+            },
+            { new: true, ...sessionOpt },
+          )
+        : await Product.findOneAndUpdate(
+            {
+              _id: reqItem.productId,
+              isActive: true,
+              stockQuantity: { $gte: qty },
+            },
+            { $inc: { stockQuantity: -qty } },
+            { new: true, ...sessionOpt },
+          );
 
       if (!product) {
-        const existing = await Product.findById(reqItem.productId, null, sessionOpt);
+        const existing = existingCheck;
         const msg = existing
-          ? `Insufficient stock for "${existing.name}" (available: ${existing.stockQuantity}, requested: ${qty})`
+          ? tracksVariantStock
+            ? `Insufficient stock for "${existing.name} (${matchedVariant.colorName})" (available: ${matchedVariant.stockQuantity}, requested: ${qty})`
+            : `Insufficient stock for "${existing.name}" (available: ${existing.stockQuantity}, requested: ${qty})`
           : `Product not found: ${reqItem.productId}`;
         const err = new Error(msg);
         err.statusCode = 409;
         throw err;
       }
 
-      const effectiveBase = product.getEffectivePrice();
+      const variantPrice =
+        matchedVariant &&
+        matchedVariant.priceOverride !== null &&
+        matchedVariant.priceOverride !== undefined
+          ? Number(matchedVariant.priceOverride)
+          : null;
+      const effectiveBase =
+        variantPrice !== null ? variantPrice : product.getEffectivePrice();
       const unitBase =
         source === "POS_TERMINAL" && reqItem.overridePrice !== undefined
           ? Number(reqItem.overridePrice)
@@ -118,9 +166,47 @@ const executeOrderWithAtomicStock = async ({
       discountAmount = Math.min(subtotal, round2(Number(discountValue || 0)));
     }
 
-    const taxableRatio = subtotal > 0 ? Math.max(0, (subtotal - discountAmount) / subtotal) : 1;
-    const adjustedTax = round2(taxAmount * taxableRatio);
-    const grandTotal = round2(Math.max(0, subtotal - discountAmount + adjustedTax));
+    const setting = await Setting.findOne(null, null, sessionOpt);
+    const taxEnabled = Boolean(setting?.taxEnabled);
+    const effectivePaymentMethod =
+      source === "WEB_STORE" && advancePayment && Number(advancePayment.percent || 0) > 0
+        ? "BANK_TRANSFER"
+        : paymentMethod;
+
+    let appliedTaxPct = 0;
+    if (taxEnabled) {
+      if (effectivePaymentMethod === "CASH") {
+        appliedTaxPct = Number(setting?.taxCashPercent || 0);
+      } else if (effectivePaymentMethod === "CARD") {
+        appliedTaxPct = Number(setting?.taxCardPercent || 0);
+      } else if (
+        effectivePaymentMethod === "BANK_TRANSFER" ||
+        effectivePaymentMethod === "ONLINE"
+      ) {
+        appliedTaxPct = Number(setting?.taxTransferPercent || 0);
+      } else {
+        appliedTaxPct = Number(setting?.taxCashPercent || 0);
+      }
+    }
+
+    const netSubtotal = Math.max(0, round2(subtotal - discountAmount));
+    const adjustedTax =
+      taxEnabled && appliedTaxPct > 0
+        ? round2((netSubtotal * appliedTaxPct) / 100)
+        : 0;
+    const grandTotal = round2(netSubtotal + adjustedTax);
+
+    const advPercent =
+      source === "WEB_STORE" && advancePayment
+        ? Math.min(100, Math.max(0, Number(advancePayment.percent || 0)))
+        : 0;
+    const requiresAdvance = source === "WEB_STORE" && advPercent > 0;
+    const advAmount = requiresAdvance
+      ? round2((grandTotal * advPercent) / 100)
+      : 0;
+    const remainingAmt = requiresAdvance
+      ? round2(Math.max(0, grandTotal - advAmount))
+      : 0;
 
     const [order] = await Order.create(
       [
@@ -146,13 +232,27 @@ const executeOrderWithAtomicStock = async ({
           discountAmount,
           taxAmount: adjustedTax,
           grandTotal,
-          paymentMethod,
+          paymentMethod: requiresAdvance ? "BANK_TRANSFER" : paymentMethod,
           payments:
             payments.length > 0
               ? payments
-              : [{ method: paymentMethod === "SPLIT" ? "CASH" : paymentMethod, amount: grandTotal }],
-          paymentStatus: "PAID",
-          orderStatus: source === "POS_TERMINAL" ? "COMPLETED" : "CONFIRMED",
+              : requiresAdvance
+                ? [{ method: "BANK_TRANSFER", amount: advAmount }]
+                : [{ method: paymentMethod === "SPLIT" ? "CASH" : paymentMethod, amount: grandTotal }],
+          paymentStatus: requiresAdvance ? "PENDING_VERIFICATION" : "PAID",
+          advancePaymentPercent: advPercent,
+          advancePaymentAmount: advAmount,
+          remainingAmount: remainingAmt,
+          paymentReference: requiresAdvance
+            ? String(advancePayment.reference || "").trim()
+            : "",
+          customerMarkedPaidAt: requiresAdvance ? new Date() : null,
+          orderStatus:
+            source === "POS_TERMINAL"
+              ? "COMPLETED"
+              : requiresAdvance
+                ? "PENDING_PAYMENT"
+                : "CONFIRMED",
         },
       ],
       sessionOpt,
@@ -227,7 +327,22 @@ const createStorefrontOrder = async (req, res) => {
       customerDetails,
       deliveryMode,
       paymentMethod = "ONLINE",
+      advancePaymentMarkedPaid = false,
+      paymentReference = "",
     } = req.body;
+
+    const setting = await Setting.findOne();
+    const advancePercent =
+      setting && setting.advancePaymentPercent !== undefined
+        ? Number(setting.advancePaymentPercent)
+        : 50;
+
+    if (advancePercent > 0 && !advancePaymentMarkedPaid) {
+      return res.status(400).json({
+        success: false,
+        message: `Please transfer the ${advancePercent}% advance payment and mark it as paid before placing your order.`,
+      });
+    }
 
     const order = await executeOrderWithAtomicStock({
       source: "WEB_STORE",
@@ -235,7 +350,11 @@ const createStorefrontOrder = async (req, res) => {
       customerDetails,
       deliveryMode: deliveryMode || "DELIVERY",
       items,
-      paymentMethod,
+      paymentMethod: advancePercent > 0 ? "BANK_TRANSFER" : paymentMethod,
+      advancePayment: {
+        percent: advancePercent,
+        reference: paymentReference,
+      },
     });
 
     return res.status(201).json({ success: true, order });
@@ -267,7 +386,14 @@ const updateOrderStatus = async (req, res) => {
   try {
     const { id } = req.params;
     const { orderStatus } = req.body;
-    const allowed = ["CONFIRMED", "PROCESSING", "READY", "COMPLETED", "CANCELLED"];
+    const allowed = [
+      "PENDING_PAYMENT",
+      "CONFIRMED",
+      "PROCESSING",
+      "READY",
+      "COMPLETED",
+      "CANCELLED",
+    ];
     if (!allowed.includes(orderStatus)) {
       return res.status(400).json({
         success: false,
@@ -283,6 +409,85 @@ const updateOrderStatus = async (req, res) => {
     if (!order) {
       return res.status(404).json({ success: false, message: "Order not found" });
     }
+    return res.json({ success: true, order });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+const verifyOrderPayment = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { action, reason = "" } = req.body;
+
+    if (!["ACCEPT", "REJECT"].includes(action)) {
+      return res.status(400).json({
+        success: false,
+        message: "Action must be ACCEPT or REJECT",
+      });
+    }
+
+    const order = await Order.findById(id);
+    if (!order) {
+      return res.status(404).json({ success: false, message: "Order not found" });
+    }
+
+    if (order.paymentStatus !== "PENDING_VERIFICATION") {
+      return res.status(400).json({
+        success: false,
+        message: `Order payment is already ${order.paymentStatus}`,
+      });
+    }
+
+    if (action === "ACCEPT") {
+      order.orderStatus = "CONFIRMED";
+      order.paymentStatus = order.remainingAmount > 0 ? "PARTIAL" : "PAID";
+      order.paymentVerifiedAt = new Date();
+      order.paymentRejectionReason = "";
+      await order.save();
+    } else {
+      order.orderStatus = "CANCELLED";
+      order.paymentStatus = "REJECTED";
+      order.paymentRejectionReason =
+        String(reason || "").trim() ||
+        "Advance bank payment could not be verified in our bank account.";
+      await order.save();
+
+      // Restock items when a pending-payment order is rejected
+      for (const item of order.items || []) {
+        const restockQty = Math.max(1, Number(item.qty || 1));
+        const prod = await Product.findById(item.productId);
+        const itemColor = String(item.variantColor || "").trim().toLowerCase();
+        const matchedVariant =
+          prod && itemColor
+            ? (prod.colorVariants || []).find(
+                (v) =>
+                  String(v.colorName || "").trim().toLowerCase() === itemColor &&
+                  v.stockQuantity !== null &&
+                  v.stockQuantity !== undefined,
+              )
+            : null;
+
+        const updated = matchedVariant
+          ? await Product.findOneAndUpdate(
+              { _id: item.productId, "colorVariants._id": matchedVariant._id },
+              {
+                $inc: {
+                  stockQuantity: restockQty,
+                  "colorVariants.$.stockQuantity": restockQty,
+                },
+              },
+              { new: true },
+            ).populate("categoryId", "name slug domainType taxPercentage")
+          : await Product.findByIdAndUpdate(
+              item.productId,
+              { $inc: { stockQuantity: restockQty } },
+              { new: true },
+            ).populate("categoryId", "name slug domainType taxPercentage");
+        if (updated) emitStockChanged(updated);
+      }
+    }
+
     return res.json({ success: true, order });
   } catch (err) {
     return res.status(500).json({ success: false, message: err.message });
@@ -336,6 +541,11 @@ const trackOrder = async (req, res) => {
         discountAmount: order.discountAmount,
         taxAmount: order.taxAmount,
         grandTotal: order.grandTotal,
+        advancePaymentPercent: order.advancePaymentPercent || 0,
+        advancePaymentAmount: order.advancePaymentAmount || 0,
+        remainingAmount: order.remainingAmount || 0,
+        paymentReference: order.paymentReference || "",
+        paymentRejectionReason: order.paymentRejectionReason || "",
         customerName: order.customerDetails?.name || "Guest",
         items: (order.items || []).map((it) => ({
           nameSnapshot: it.nameSnapshot,
@@ -444,6 +654,7 @@ module.exports = {
   createStorefrontOrder,
   getOrders,
   updateOrderStatus,
+  verifyOrderPayment,
   trackOrder,
   getSalesReports,
 };

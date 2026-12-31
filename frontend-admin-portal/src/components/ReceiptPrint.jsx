@@ -152,7 +152,7 @@ export default function ReceiptPrint() {
               <div>
                 <div className="border-b border-dashed border-slate-400 pb-3 text-center">
                   <h2 className="text-sm font-extrabold tracking-wider">
-                    {inv.storeName || "ATELIER OPTIQUE & CAFÉ"}
+                    {inv.storeName || "CONCEPT EYE WEAR"}
                   </h2>
                   <p className="text-[10px] text-slate-600">
                     {inv.storeAddress || "420 Madison Ave, New York, NY"}
@@ -218,10 +218,12 @@ export default function ReceiptPrint() {
                       <span>-${Number(inv.discountAmount).toFixed(2)}</span>
                     </div>
                   )}
-                  <div className="flex justify-between">
-                    <span>Tax</span>
-                    <span>${Number(inv.taxAmount || 0).toFixed(2)}</span>
-                  </div>
+                  {Number(inv.taxAmount || 0) > 0 && (
+                    <div className="flex justify-between">
+                      <span>Tax</span>
+                      <span>${Number(inv.taxAmount || 0).toFixed(2)}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between text-xs font-extrabold">
                     <span>TOTAL PAID ({inv.paymentMethod})</span>
                     <span>${Number(inv.grandTotal || 0).toFixed(2)}</span>
@@ -247,7 +249,7 @@ export default function ReceiptPrint() {
                 <div className="flex items-start justify-between border-b-2 border-slate-900 pb-6">
                   <div>
                     <h1 className="text-2xl font-black tracking-tight text-slate-900">
-                      ATELIER OPTIQUE & CAFÉ
+                      CONCEPT EYE WEAR
                     </h1>
                     <p className="mt-1 text-xs text-slate-600">
                       420 Madison Avenue, Suite 100, New York, NY 10017
@@ -390,12 +392,14 @@ export default function ReceiptPrint() {
                         </span>
                       </div>
                     )}
-                    <div className="flex justify-between">
-                      <span className="text-slate-600">Tax Total</span>
-                      <span className="font-mono font-semibold">
-                        ${Number(inv.taxAmount || 0).toFixed(2)}
-                      </span>
-                    </div>
+                    {Number(inv.taxAmount || 0) > 0 && (
+                      <div className="flex justify-between">
+                        <span className="text-slate-600">Tax Total</span>
+                        <span className="font-mono font-semibold">
+                          ${Number(inv.taxAmount || 0).toFixed(2)}
+                        </span>
+                      </div>
+                    )}
                     <div className="flex justify-between border-t-2 border-slate-900 pt-2 text-base font-black">
                       <span>GRAND TOTAL</span>
                       <span className="font-mono">

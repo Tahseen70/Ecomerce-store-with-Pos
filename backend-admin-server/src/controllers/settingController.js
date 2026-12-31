@@ -1,6 +1,12 @@
 const Setting = require("../models/Setting");
 const { getIO } = require("../config/socket");
 const { recordAudit } = require("./userController");
+const {
+  isCloudinaryConfigured,
+  cloudinaryUpload,
+  cloudinaryUploadUrl,
+  removeCloudinaryImage,
+} = require("../config/cloudinary");
 
 const CURRENCY_MAP = {
   PKR: { currencyCode: "PKR", currencySymbol: "Rs.", countryName: "Pakistan", countryCode: "PK", utcOffset: 5 },
@@ -16,7 +22,7 @@ const getOrCreateSetting = async () => {
   if (!setting) {
     setting = await Setting.create({
       storeName: "Concept Eyewear",
-      tagline: "Precision Optics & Studio Café — Pakistan",
+      tagline: "Precision Optics, Glasses & Lenses — Pakistan",
       storeAddress: "F-7 Markaz, Jinnah Super, Islamabad, Pakistan",
       storePhone: "+92 51 111 234 567",
       whatsappNumber: "+92 339 9234 567",
@@ -58,6 +64,18 @@ const updateSettings = async (req, res) => {
       googleMapsUrl,
       googleRating,
       googleReviewCount,
+      advancePaymentPercent,
+      bankName,
+      bankAccountTitle,
+      bankAccountNumber,
+      bankIban,
+      bankBranch,
+      bankQrImage,
+      paymentInstructions,
+      taxEnabled,
+      taxCashPercent,
+      taxCardPercent,
+      taxTransferPercent,
     } = req.body;
 
     if (storeName !== undefined) setting.storeName = storeName;
@@ -70,6 +88,77 @@ const updateSettings = async (req, res) => {
     if (googleRating !== undefined) setting.googleRating = googleRating;
     if (googleReviewCount !== undefined)
       setting.googleReviewCount = googleReviewCount;
+
+    if (advancePaymentPercent !== undefined) {
+      const pct = Number(advancePaymentPercent);
+      if (Number.isNaN(pct) || pct < 0 || pct > 100) {
+        return res.status(400).json({
+          success: false,
+          message: "Advance payment percentage must be between 0 and 100",
+        });
+      }
+      setting.advancePaymentPercent = Math.round(pct);
+    }
+    if (bankName !== undefined) setting.bankName = bankName;
+    if (bankAccountTitle !== undefined)
+      setting.bankAccountTitle = bankAccountTitle;
+    if (bankAccountNumber !== undefined)
+      setting.bankAccountNumber = bankAccountNumber;
+    if (bankIban !== undefined) setting.bankIban = bankIban;
+    if (bankBranch !== undefined) setting.bankBranch = bankBranch;
+
+    // Support direct multipart upload (req.files.qrImage) or base64 data URI / URL in bankQrImage
+    if (req.files?.qrImage && isCloudinaryConfigured()) {
+      const oldPublicId = setting.bankQrPublicId;
+      const result = await cloudinaryUpload(req.files.qrImage, {
+        folder: "concept_eyewear/payment_qr",
+      });
+      setting.bankQrImage = result.secure_url;
+      setting.bankQrPublicId = result.public_id;
+      if (oldPublicId) {
+        await removeCloudinaryImage(oldPublicId).catch(() => {});
+      }
+    } else if (bankQrImage !== undefined) {
+      const oldPublicId = setting.bankQrPublicId;
+      if (!bankQrImage) {
+        setting.bankQrImage = "";
+        setting.bankQrPublicId = "";
+        if (oldPublicId && isCloudinaryConfigured()) {
+          await removeCloudinaryImage(oldPublicId).catch(() => {});
+        }
+      } else if (
+        String(bankQrImage).startsWith("data:image/") &&
+        isCloudinaryConfigured()
+      ) {
+        const result = await cloudinaryUploadUrl(bankQrImage, {
+          folder: "concept_eyewear/payment_qr",
+        });
+        setting.bankQrImage = result.secure_url;
+        setting.bankQrPublicId = result.public_id;
+        if (oldPublicId) {
+          await removeCloudinaryImage(oldPublicId).catch(() => {});
+        }
+      } else {
+        setting.bankQrImage = bankQrImage;
+      }
+    }
+
+    if (paymentInstructions !== undefined)
+      setting.paymentInstructions = paymentInstructions;
+
+    if (taxEnabled !== undefined) setting.taxEnabled = Boolean(taxEnabled);
+    if (taxCashPercent !== undefined) {
+      const v = Number(taxCashPercent);
+      setting.taxCashPercent = Number.isNaN(v) ? 0 : Math.min(100, Math.max(0, v));
+    }
+    if (taxCardPercent !== undefined) {
+      const v = Number(taxCardPercent);
+      setting.taxCardPercent = Number.isNaN(v) ? 0 : Math.min(100, Math.max(0, v));
+    }
+    if (taxTransferPercent !== undefined) {
+      const v = Number(taxTransferPercent);
+      setting.taxTransferPercent = Number.isNaN(v) ? 0 : Math.min(100, Math.max(0, v));
+    }
 
     if (currencyCode && CURRENCY_MAP[currencyCode]) {
       const preset = CURRENCY_MAP[currencyCode];

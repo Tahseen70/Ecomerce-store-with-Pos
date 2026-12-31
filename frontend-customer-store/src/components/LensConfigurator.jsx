@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { X, Check, Eye, Shield, Sparkles, ArrowRight, Copy } from "lucide-react";
 import { addToCart } from "../features/cartSlice";
+import CustomSelect from "./CustomSelect";
 
 const USAGES = [
   {
@@ -237,35 +238,37 @@ export default function LensConfigurator({ product, selectedColor, onClose }) {
             <label className="mb-1 block text-[11px] font-semibold text-slate-600">
               Eye Number (SPH)
             </label>
-            <select
+            <CustomSelect
               disabled={currentSign === "0"}
               value={rx[numKey]}
-              onChange={(e) => setRx({ ...rx, [numKey]: e.target.value })}
-              className="font-mono-num h-10 w-full rounded-xl border border-slate-300 bg-white px-2.5 text-xs font-bold disabled:bg-slate-100"
-            >
-              {POWER_STEPS.map((val) => (
-                <option key={val} value={val}>
-                  {currentSign === "0" ? "0.00" : `${currentSign}${val}`}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => setRx({ ...rx, [numKey]: val })}
+              ariaLabel="Eye Number (SPH)"
+              mono
+              triggerClassName="h-10 rounded-xl border-slate-300 px-3 text-xs font-bold"
+              menuClassName="max-h-52"
+              options={POWER_STEPS.map((val) => ({
+                value: val,
+                label: currentSign === "0" ? "0.00" : `${currentSign}${val}`,
+              }))}
+            />
           </div>
 
           <div>
             <label className="mb-1 block text-[11px] font-semibold text-slate-600">
               Cylinder (CYL)
             </label>
-            <select
+            <CustomSelect
               value={rx[cylKey]}
-              onChange={(e) => setRx({ ...rx, [cylKey]: e.target.value })}
-              className="font-mono-num h-10 w-full rounded-xl border border-slate-300 bg-white px-2.5 text-xs"
-            >
-              {CYL_STEPS.map((val) => (
-                <option key={val} value={val}>
-                  {Number(val) > 0 ? `+${val}` : val}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => setRx({ ...rx, [cylKey]: val })}
+              ariaLabel="Cylinder (CYL)"
+              mono
+              triggerClassName="h-10 rounded-xl border-slate-300 px-3 text-xs font-bold"
+              menuClassName="max-h-52"
+              options={CYL_STEPS.map((val) => ({
+                value: val,
+                label: Number(val) > 0 ? `+${val}` : val,
+              }))}
+            />
           </div>
 
           <div>
@@ -309,30 +312,33 @@ export default function LensConfigurator({ product, selectedColor, onClose }) {
         </div>
 
         {/* Stepper Bar */}
-        <div className="grid grid-cols-3 border-b border-slate-200 bg-white text-center text-xs font-bold">
-          {["1. Vision Type", "2. Eye Sight (Rx)", "3. Coatings"].map(
-            (label, idx) => (
-              <button
-                key={label}
-                type="button"
-                onClick={() => setStep(idx + 1)}
-                className={`border-b-2 py-3 transition ${
-                  step === idx + 1
-                    ? "border-[#06B6D4] text-[#090B10]"
-                    : "border-transparent text-slate-400"
-                }`}
-              >
-                {label}
-              </button>
-            ),
-          )}
+        <div className="grid grid-cols-3 border-b border-slate-200 bg-white text-center text-[11px] font-bold sm:text-xs">
+          {[
+            { full: "1. Vision Type", short: "1. Vision" },
+            { full: "2. Eye Sight (Rx)", short: "2. Rx" },
+            { full: "3. Coatings", short: "3. Coatings" },
+          ].map((item, idx) => (
+            <button
+              key={item.full}
+              type="button"
+              onClick={() => setStep(idx + 1)}
+              className={`border-b-2 px-1 py-3 transition ${
+                step === idx + 1
+                  ? "border-[#06B6D4] text-[#090B10]"
+                  : "border-transparent text-slate-400"
+              }`}
+            >
+              <span className="hidden sm:inline">{item.full}</span>
+              <span className="sm:hidden">{item.short}</span>
+            </button>
+          ))}
         </div>
 
         {/* Body */}
         <div className="flex-1 space-y-5 overflow-y-auto p-4 sm:p-6">
           {step === 1 && (
             <div className="space-y-3">
-              <h4 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+              <h4 className="flex items-center gap-2 text-sm font-bold text-[#1C1F26]">
                 <Eye className="h-4 w-4 text-[#06B6D4]" />
                 What do you need these glasses for?
               </h4>
@@ -436,19 +442,20 @@ export default function LensConfigurator({ product, selectedColor, onClose }) {
                         <label className="mb-1 block text-xs font-bold text-slate-700">
                           ADD Power (Reading Addition)
                         </label>
-                        <select
+                        <CustomSelect
                           value={rx.addPower}
-                          onChange={(e) =>
-                            setRx({ ...rx, addPower: e.target.value })
+                          onChange={(val) =>
+                            setRx({ ...rx, addPower: val })
                           }
-                          className="font-mono-num h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold"
-                        >
-                          {ADD_STEPS.map((val) => (
-                            <option key={val} value={val}>
-                              +{val}
-                            </option>
-                          ))}
-                        </select>
+                          ariaLabel="ADD Power"
+                          mono
+                          triggerClassName="h-10 rounded-xl border-slate-300 px-3 text-xs font-bold"
+                          menuClassName="max-h-52"
+                          options={ADD_STEPS.map((val) => ({
+                            value: val,
+                            label: `+${val}`,
+                          }))}
+                        />
                       </div>
                     )}
 
@@ -510,19 +517,19 @@ export default function LensConfigurator({ product, selectedColor, onClose }) {
                         key={idx.id}
                         type="button"
                         onClick={() => setLensIndex(idx.id)}
-                        className={`flex w-full items-center justify-between rounded-2xl border p-3.5 text-left ${
+                        className={`flex w-full items-center justify-between gap-3 rounded-2xl border p-3.5 text-left ${
                           lensIndex === idx.id
                             ? "border-[#06B6D4] bg-white shadow-sm"
                             : "border-slate-200 bg-white/60"
                         }`}
                       >
-                        <div>
-                          <p className="text-sm font-bold text-slate-900">
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-[#1C1F26]">
                             {idx.id}
                           </p>
                           <p className="text-xs text-slate-500">{idx.desc}</p>
                         </div>
-                        <span className="font-mono-num text-xs font-bold text-[#3B82F6]">
+                        <span className="font-mono-num shrink-0 text-xs font-bold text-[#3B82F6]">
                           {idx.addon === 0
                             ? "Included"
                             : `+${currencySymbol} ${idx.addon.toLocaleString()}`}
@@ -546,15 +553,15 @@ export default function LensConfigurator({ product, selectedColor, onClose }) {
                         key={c.id}
                         type="button"
                         onClick={() => toggleCoating(c.id)}
-                        className={`flex w-full items-center justify-between rounded-2xl border p-3.5 text-left ${
+                        className={`flex w-full items-center justify-between gap-3 rounded-2xl border p-3.5 text-left ${
                           active
                             ? "border-[#06B6D4] bg-cyan-50/40"
                             : "border-slate-200 bg-white"
                         }`}
                       >
-                        <div className="flex items-center gap-2.5">
+                        <div className="flex min-w-0 items-center gap-2.5">
                           <span
-                            className={`flex h-5 w-5 items-center justify-center rounded-md border ${
+                            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
                               active
                                 ? "border-[#06B6D4] bg-[#06B6D4] text-white"
                                 : "border-slate-300"
@@ -566,7 +573,7 @@ export default function LensConfigurator({ product, selectedColor, onClose }) {
                             {c.id}
                           </span>
                         </div>
-                        <span className="font-mono-num text-xs font-bold text-slate-700">
+                        <span className="font-mono-num shrink-0 text-xs font-bold text-slate-700">
                           +{currencySymbol} {c.addon.toLocaleString()}
                         </span>
                       </button>

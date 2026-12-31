@@ -37,6 +37,20 @@ export const fetchFeaturedReviews = createAsyncThunk(
   },
 );
 
+const getEffectivePrice = (p) =>
+  p?.salePrice !== null && p?.salePrice !== undefined
+    ? Number(p.salePrice)
+    : Number(p?.basePrice || 0);
+
+const computeMaxPrice = (productsById) => {
+  const prices = Object.values(productsById || {})
+    .filter((p) => p && p.isActive)
+    .map(getEffectivePrice)
+    .filter((n) => !Number.isNaN(n) && n > 0);
+  if (prices.length === 0) return 0;
+  return Math.ceil(Math.max(...prices));
+};
+
 const applyFilters = (productsById, activeFilters, searchQuery) => {
   const q = (searchQuery || "").trim().toLowerCase();
   return Object.values(productsById)
@@ -51,6 +65,9 @@ const applyFilters = (productsById, activeFilters, searchQuery) => {
       if (activeFilters.categorySlug && activeFilters.categorySlug !== "ALL") {
         const slug = p.categoryId?.slug || "";
         if (slug !== activeFilters.categorySlug) return false;
+      }
+      if (activeFilters.brand && activeFilters.brand !== "ALL") {
+        if ((p.brand || "") !== activeFilters.brand) return false;
       }
       if (
         activeFilters.frameShape !== "ALL" &&
@@ -73,11 +90,12 @@ const applyFilters = (productsById, activeFilters, searchQuery) => {
       if (activeFilters.inStockOnly && p.stockQuantity <= 0) {
         return false;
       }
-      const price =
-        p.salePrice !== null && p.salePrice !== undefined
-          ? p.salePrice
-          : p.basePrice;
-      if (price < activeFilters.priceRange[0] || price > activeFilters.priceRange[1]) {
+      const price = getEffectivePrice(p);
+      if (
+        activeFilters.priceRange[1] > 0 &&
+        (price < activeFilters.priceRange[0] ||
+          price > activeFilters.priceRange[1])
+      ) {
         return false;
       }
       if (q) {
@@ -105,11 +123,12 @@ const applyFilters = (productsById, activeFilters, searchQuery) => {
 const initialFilters = {
   domainType: "ALL",
   categorySlug: "ALL",
+  brand: "ALL",
   frameShape: "ALL",
   material: "ALL",
   rimType: "ALL",
   inStockOnly: false,
-  priceRange: [0, 50000],
+  priceRange: [0, 0],
   sortBy: "FEATURED",
 };
 
@@ -119,13 +138,14 @@ const catalogSlice = createSlice({
     productsById: {},
     filteredIds: [],
     categories: [],
+    maxProductPrice: 0,
     activeFilters: initialFilters,
     searchQuery: "",
     socketConnected: false,
     featuredReviews: [],
     storeSettings: {
       storeName: "Concept Eyewear",
-      tagline: "Precision Optics & Studio Café — Pakistan",
+      tagline: "Precision Optics, Glasses & Lenses — Pakistan",
       storeAddress: "F-7 Markaz, Jinnah Super, Islamabad, Pakistan",
       storePhone: "+92 51 111 234 567",
       whatsappNumber: "+92 339 9234 567",
@@ -153,9 +173,13 @@ const catalogSlice = createSlice({
       );
     },
     resetFilters: (state) => {
-      state.activeFilters = initialFilters;
+      const nextFilters = {
+        ...initialFilters,
+        priceRange: [0, state.maxProductPrice || 0],
+      };
+      state.activeFilters = nextFilters;
       state.searchQuery = "";
-      state.filteredIds = applyFilters(state.productsById, initialFilters, "");
+      state.filteredIds = applyFilters(state.productsById, nextFilters, "");
     },
     setSocketConnected: (state, action) => {
       state.socketConnected = action.payload;
@@ -163,7 +187,17 @@ const catalogSlice = createSlice({
     syncProductFromSocket: (state, action) => {
       const product = action.payload;
       if (!product?._id) return;
+      const prevMax = state.maxProductPrice;
       state.productsById[product._id] = product;
+      const nextMax = computeMaxPrice(state.productsById);
+      state.maxProductPrice = nextMax;
+      if (
+        state.activeFilters.priceRange[1] === 0 ||
+        state.activeFilters.priceRange[1] >= prevMax ||
+        state.activeFilters.priceRange[1] > nextMax
+      ) {
+        state.activeFilters.priceRange = [0, nextMax];
+      }
       state.filteredIds = applyFilters(
         state.productsById,
         state.activeFilters,
@@ -171,7 +205,16 @@ const catalogSlice = createSlice({
       );
     },
     removeProductFromSocket: (state, action) => {
+      const prevMax = state.maxProductPrice;
       delete state.productsById[action.payload];
+      const nextMax = computeMaxPrice(state.productsById);
+      state.maxProductPrice = nextMax;
+      if (
+        state.activeFilters.priceRange[1] >= prevMax ||
+        state.activeFilters.priceRange[1] > nextMax
+      ) {
+        state.activeFilters.priceRange = [0, nextMax];
+      }
       state.filteredIds = applyFilters(
         state.productsById,
         state.activeFilters,
@@ -199,6 +242,14 @@ const catalogSlice = createSlice({
         }
         state.productsById = map;
         state.categories = action.payload.categories;
+        const nextMax = computeMaxPrice(map);
+        state.maxProductPrice = nextMax;
+        if (
+          state.activeFilters.priceRange[1] === 0 ||
+          state.activeFilters.priceRange[1] > nextMax
+        ) {
+          state.activeFilters.priceRange = [0, nextMax];
+        }
         if (action.payload.setting) {
           state.storeSettings = {
             ...state.storeSettings,

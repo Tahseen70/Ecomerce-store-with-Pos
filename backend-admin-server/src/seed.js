@@ -13,7 +13,7 @@ const seedIfEmpty = async () => {
   if (settingCount === 0) {
     await Setting.create({
       storeName: "Concept Eyewear",
-      tagline: "Precision Optics & Studio Café — Pakistan",
+      tagline: "Precision Optics, Glasses & Lenses — Pakistan",
       storeAddress: "F-7 Markaz, Jinnah Super, Islamabad, Pakistan",
       storePhone: "+92 51 111 234 567",
       whatsappNumber: "+92 339 9234 567",
@@ -31,7 +31,7 @@ const seedIfEmpty = async () => {
     return;
   }
 
-  console.log("Seeding initial Hybrid RMS & Optician data...");
+  console.log("Seeding initial Concept Eye Wear data...");
 
   const salt = await bcrypt.genSalt(10);
   const adminHash = await bcrypt.hash("admin123", salt);

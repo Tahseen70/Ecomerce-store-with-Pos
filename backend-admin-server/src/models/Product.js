@@ -7,6 +7,8 @@ const ColorVariantSchema = new mongoose.Schema(
     imageFront: { type: String, default: "" },
     imageSide: { type: String, default: "" },
     skuSuffix: { type: String, default: "" },
+    stockQuantity: { type: Number, default: null, min: 0 },
+    priceOverride: { type: Number, default: null, min: 0 },
   },
   { _id: true },
 );
@@ -120,21 +122,12 @@ const ProductSchema = new mongoose.Schema(
     opticalSpecs: {
       frameShape: {
         type: String,
-        enum: [
-          "Round",
-          "Rectangle",
-          "Aviator",
-          "Cat-Eye",
-          "Geometric",
-          "Square",
-          "Oval",
-          "N/A",
-        ],
+        trim: true,
         default: "N/A",
       },
       material: {
         type: String,
-        enum: ["Acetate", "Titanium", "Metal", "Bio-Nylon", "Mixed", "N/A"],
+        trim: true,
         default: "N/A",
       },
       rimType: {

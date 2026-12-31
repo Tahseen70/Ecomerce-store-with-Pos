@@ -33,7 +33,7 @@ const settingsSlice = createSlice({
   name: "settings",
   initialState: {
     storeName: "Concept Eyewear",
-    tagline: "Precision Optics & Studio Café — Pakistan",
+    tagline: "Precision Optics, Glasses & Lenses — Pakistan",
     storeAddress: "F-7 Markaz, Jinnah Super, Islamabad, Pakistan",
     storePhone: "+92 51 111 234 567",
     whatsappNumber: "+92 339 9234 567",
@@ -44,6 +44,18 @@ const settingsSlice = createSlice({
     googleMapsUrl: "https://share.google/aN9InOIrQag2I2APf",
     googleRating: "",
     googleReviewCount: "",
+    advancePaymentPercent: 50,
+    bankName: "",
+    bankAccountTitle: "",
+    bankAccountNumber: "",
+    bankIban: "",
+    bankBranch: "",
+    bankQrImage: "",
+    paymentInstructions: "",
+    taxEnabled: false,
+    taxCashPercent: 0,
+    taxCardPercent: 0,
+    taxTransferPercent: 0,
     supportedCurrencies: [
       { currencyCode: "PKR", currencySymbol: "Rs.", countryName: "Pakistan" },
       { currencyCode: "USD", currencySymbol: "$", countryName: "United States" },
@@ -73,6 +85,25 @@ const settingsSlice = createSlice({
       if (s.googleRating !== undefined) state.googleRating = s.googleRating;
       if (s.googleReviewCount !== undefined)
         state.googleReviewCount = s.googleReviewCount;
+      if (s.advancePaymentPercent !== undefined)
+        state.advancePaymentPercent = s.advancePaymentPercent;
+      if (s.bankName !== undefined) state.bankName = s.bankName;
+      if (s.bankAccountTitle !== undefined)
+        state.bankAccountTitle = s.bankAccountTitle;
+      if (s.bankAccountNumber !== undefined)
+        state.bankAccountNumber = s.bankAccountNumber;
+      if (s.bankIban !== undefined) state.bankIban = s.bankIban;
+      if (s.bankBranch !== undefined) state.bankBranch = s.bankBranch;
+      if (s.bankQrImage !== undefined) state.bankQrImage = s.bankQrImage;
+      if (s.paymentInstructions !== undefined)
+        state.paymentInstructions = s.paymentInstructions;
+      if (s.taxEnabled !== undefined) state.taxEnabled = Boolean(s.taxEnabled);
+      if (s.taxCashPercent !== undefined)
+        state.taxCashPercent = Number(s.taxCashPercent);
+      if (s.taxCardPercent !== undefined)
+        state.taxCardPercent = Number(s.taxCardPercent);
+      if (s.taxTransferPercent !== undefined)
+        state.taxTransferPercent = Number(s.taxTransferPercent);
     },
   },
   extraReducers: (builder) => {
@@ -97,6 +128,23 @@ const settingsSlice = createSlice({
           state.googleRating = s.googleRating ?? state.googleRating;
           state.googleReviewCount =
             s.googleReviewCount ?? state.googleReviewCount;
+          state.advancePaymentPercent =
+            s.advancePaymentPercent ?? state.advancePaymentPercent;
+          state.bankName = s.bankName ?? state.bankName;
+          state.bankAccountTitle =
+            s.bankAccountTitle ?? state.bankAccountTitle;
+          state.bankAccountNumber =
+            s.bankAccountNumber ?? state.bankAccountNumber;
+          state.bankIban = s.bankIban ?? state.bankIban;
+          state.bankBranch = s.bankBranch ?? state.bankBranch;
+          state.bankQrImage = s.bankQrImage ?? state.bankQrImage;
+          state.paymentInstructions =
+            s.paymentInstructions ?? state.paymentInstructions;
+          state.taxEnabled = s.taxEnabled ?? state.taxEnabled;
+          state.taxCashPercent = s.taxCashPercent ?? state.taxCashPercent;
+          state.taxCardPercent = s.taxCardPercent ?? state.taxCardPercent;
+          state.taxTransferPercent =
+            s.taxTransferPercent ?? state.taxTransferPercent;
         }
         if (action.payload.supportedCurrencies) {
           state.supportedCurrencies = action.payload.supportedCurrencies;
@@ -127,6 +175,23 @@ const settingsSlice = createSlice({
           state.googleRating = s.googleRating ?? state.googleRating;
           state.googleReviewCount =
             s.googleReviewCount ?? state.googleReviewCount;
+          state.advancePaymentPercent =
+            s.advancePaymentPercent ?? state.advancePaymentPercent;
+          state.bankName = s.bankName ?? state.bankName;
+          state.bankAccountTitle =
+            s.bankAccountTitle ?? state.bankAccountTitle;
+          state.bankAccountNumber =
+            s.bankAccountNumber ?? state.bankAccountNumber;
+          state.bankIban = s.bankIban ?? state.bankIban;
+          state.bankBranch = s.bankBranch ?? state.bankBranch;
+          state.bankQrImage = s.bankQrImage ?? state.bankQrImage;
+          state.paymentInstructions =
+            s.paymentInstructions ?? state.paymentInstructions;
+          state.taxEnabled = s.taxEnabled ?? state.taxEnabled;
+          state.taxCashPercent = s.taxCashPercent ?? state.taxCashPercent;
+          state.taxCardPercent = s.taxCardPercent ?? state.taxCardPercent;
+          state.taxTransferPercent =
+            s.taxTransferPercent ?? state.taxTransferPercent;
         }
       })
       .addCase(updateSettings.rejected, (state, action) => {

@@ -46,7 +46,13 @@ export default function POSTerminal() {
   const { entities, ids, categories, syncStatus } = useSelector(
     (state) => state.productAdmin,
   );
-  const { currencySymbol } = useSelector((state) => state.settings);
+  const {
+    currencySymbol,
+    taxEnabled,
+    taxCashPercent,
+    taxCardPercent,
+    taxTransferPercent,
+  } = useSelector((state) => state.settings);
   const { activeCart, heldBills, submitting, error } = useSelector(
     (state) => state.posBilling,
   );
@@ -81,10 +87,9 @@ export default function POSTerminal() {
     });
   }, [products, selectedCategory, searchQuery]);
 
-  // Totals calculation
+  // Totals calculation (tax applied globally on net total by payment method)
   const totals = useMemo(() => {
     let subtotal = 0;
-    let taxTotal = 0;
 
     for (const item of activeCart.items) {
       const modTotal = (item.modifiers || []).reduce(
@@ -92,9 +97,7 @@ export default function POSTerminal() {
         0,
       );
       const lineSub = round2((item.unitPrice + modTotal) * item.qty);
-      const lineTax = round2((lineSub * (item.taxPercentage || 0)) / 100);
       subtotal = round2(subtotal + lineSub);
-      taxTotal = round2(taxTotal + lineTax);
     }
 
     let discountAmount = 0;
@@ -104,13 +107,24 @@ export default function POSTerminal() {
       discountAmount = Math.min(subtotal, round2(activeCart.discountValue));
     }
 
-    const ratio =
-      subtotal > 0 ? Math.max(0, (subtotal - discountAmount) / subtotal) : 1;
-    const adjustedTax = round2(taxTotal * ratio);
-    const grandTotal = round2(Math.max(0, subtotal - discountAmount + adjustedTax));
+    const netSubtotal = Math.max(0, round2(subtotal - discountAmount));
+    let taxPct = 0;
+    if (taxEnabled) {
+      if (activeCart.paymentMethod === "CASH") {
+        taxPct = Number(taxCashPercent || 0);
+      } else if (activeCart.paymentMethod === "CARD") {
+        taxPct = Number(taxCardPercent || 0);
+      } else if (activeCart.paymentMethod === "BANK_TRANSFER") {
+        taxPct = Number(taxTransferPercent || 0);
+      }
+    }
 
-    return { subtotal, discountAmount, taxTotal: adjustedTax, grandTotal };
-  }, [activeCart]);
+    const taxTotal =
+      taxEnabled && taxPct > 0 ? round2((netSubtotal * taxPct) / 100) : 0;
+    const grandTotal = round2(netSubtotal + taxTotal);
+
+    return { subtotal, discountAmount, taxTotal, taxPct, grandTotal };
+  }, [activeCart, taxEnabled, taxCashPercent, taxCardPercent, taxTransferPercent]);
 
   // Keyboard shortcuts: F1 Search, F2 Hold Bill, F12 Pay & Print
   useEffect(() => {
@@ -203,7 +217,7 @@ export default function POSTerminal() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={handleBarcodeEnter}
-              placeholder="Scan barcode, enter SKU, or search frames & café items... (F1)"
+              placeholder="Scan barcode, enter SKU, or search frames, lenses & accessories... (F1)"
               className="h-12 w-full rounded-xl border border-slate-700 bg-slate-950 pr-4 pl-11 text-sm text-white placeholder-slate-500 transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 focus:outline-none"
             />
           </div>
@@ -362,7 +376,7 @@ export default function POSTerminal() {
                           : "bg-sky-500/15 text-sky-300"
                       }`}
                     >
-                      {product.domainType === "RMS" ? "CAFÉ" : "OPTICAL"}
+                      {product.domainType === "RMS" ? "ACCESSORIES" : "OPTICAL"}
                     </span>
                     <span className="font-mono-num text-[11px] text-slate-400">
                       {product.sku}
@@ -463,12 +477,11 @@ export default function POSTerminal() {
             onChange={(e) =>
               dispatch(setOrderMeta({ deliveryMode: e.target.value }))
             }
-            className="h-9 rounded-lg border border-slate-700 bg-slate-900 px-2.5 text-xs text-white focus:border-indigo-500 focus:outline-none"
+            className="admin-select h-9 rounded-lg border border-slate-700 bg-slate-900 pl-2.5 text-xs text-white"
           >
-            <option value="TAKE_AWAY">Take Away / Optical Counter</option>
+            <option value="TAKE_AWAY">Optical Counter Sale</option>
             <option value="IN_STORE_PICKUP">Lab Pickup</option>
             <option value="DELIVERY">Home Delivery</option>
-            <option value="DINE_IN">Café Table / Lounge</option>
           </select>
         </div>
 
@@ -478,7 +491,7 @@ export default function POSTerminal() {
             <div className="flex h-full flex-col items-center justify-center text-center text-slate-500">
               <Glasses className="mb-2 h-10 w-10 opacity-30" />
               <p className="text-sm font-semibold">Bill is empty</p>
-              <p className="text-xs">Tap any optical or café tile on the left</p>
+              <p className="text-xs">Tap any frame, lens, or accessory tile on the left</p>
             </div>
           ) : (
             activeCart.items.map((item) => {
@@ -583,7 +596,7 @@ export default function POSTerminal() {
             <select
               value={discountMode}
               onChange={(e) => setDiscountMode(e.target.value)}
-              className="h-9 rounded-lg border border-slate-700 bg-slate-900 px-2 text-xs text-slate-200"
+              className="admin-select h-9 rounded-lg border border-slate-700 bg-slate-900 pl-2.5 text-xs text-slate-200"
             >
               <option value="PERCENTAGE">Disc %</option>
               <option value="FIXED">Disc {currencySymbol}</option>
@@ -611,12 +624,24 @@ export default function POSTerminal() {
               <span>Subtotal</span>
               <span className="font-mono-num">{currencySymbol} {totals.subtotal.toLocaleString()}</span>
             </div>
-            <div className="flex justify-between text-slate-400">
-              <span>Tax (VAT/GST)</span>
-              <span className="font-mono-num">{currencySymbol} {totals.taxTotal.toLocaleString()}</span>
-            </div>
+            {taxEnabled && totals.taxPct > 0 && (
+              <div className="flex justify-between text-slate-400">
+                <span>
+                  Tax ({totals.taxPct}%{" "}
+                  {activeCart.paymentMethod === "CASH"
+                    ? "Cash"
+                    : activeCart.paymentMethod === "CARD"
+                      ? "Card"
+                      : "Transfer"}
+                  )
+                </span>
+                <span className="font-mono-num">
+                  {currencySymbol} {totals.taxTotal.toLocaleString()}
+                </span>
+              </div>
+            )}
             {totals.discountAmount > 0 && (
-              <div className="flex justify-between text-emerald-400">
+              <div className="flex justify-between text-rose-400">
                 <span>Discount</span>
                 <span className="font-mono-num">
                   -{currencySymbol} {totals.discountAmount.toLocaleString()}
@@ -716,7 +741,7 @@ export default function POSTerminal() {
         />
       )}
 
-      {/* Café Modifiers Picker Modal */}
+      {/* Add-on Options Picker Modal */}
       {modifierProduct && (
         <ModifierPickerModal
           product={modifierProduct}

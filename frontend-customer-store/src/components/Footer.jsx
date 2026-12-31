@@ -1,25 +1,31 @@
 import React from "react";
 import { Phone, MapPin, Clock, Sparkles } from "lucide-react";
 
-export function ConceptEyewearLogo({ size = 42, light = false }) {
+export function ConceptEyewearLogo({ size = 42, light = false, compact = false }) {
   return (
-    <div className="flex items-center gap-3 select-none">
+    <div className="flex min-w-0 items-center gap-2.5 select-none sm:gap-3">
       <img
         src="/assets/logo.jpg"
         alt="Concept Eye Wear"
-        className="rounded-xl border border-cyan-400/30 object-cover shadow-md transition-transform duration-300 group-hover:scale-105"
-        style={{ width: size, height: size }}
+        className={`shrink-0 rounded-xl border border-cyan-400/30 object-cover shadow-md transition-transform duration-300 group-hover:scale-105 ${
+          compact ? "h-9 w-9 sm:h-10 sm:w-10" : ""
+        }`}
+        style={compact ? undefined : { width: size, height: size }}
       />
-      <div>
+      <div className="min-w-0 leading-tight">
         <span
-          className={`font-serif-display block text-base font-bold tracking-tight sm:text-lg ${
-            light ? "text-white" : "text-stone-900"
-          }`}
+          className={`font-serif-display block truncate font-bold tracking-tight ${
+            compact ? "text-sm sm:text-base lg:text-[17px]" : "text-base sm:text-lg"
+          } ${light ? "text-white" : "text-[#1E3A8A]"}`}
         >
           CONCEPT EYE WEAR
         </span>
-        <span className="block bg-gradient-to-r from-[#00D4FF] to-[#A855F7] bg-clip-text text-[9px] font-bold tracking-[0.18em] text-transparent uppercase">
-          Computerized Eye Testing • Qualified Opticians
+        <span
+          className={`${
+            compact ? "hidden sm:block" : "block"
+          } truncate whitespace-nowrap bg-gradient-to-r from-[#00D4FF] to-[#A855F7] bg-clip-text text-[8.5px] font-bold tracking-[0.16em] text-transparent uppercase sm:text-[9px]`}
+        >
+          {compact ? "Eye Testing • Qualified Opticians" : "Computerized Eye Testing • Qualified Opticians"}
         </span>
       </div>
     </div>
@@ -37,12 +43,12 @@ export default function Footer({ storeSettings }) {
   return (
     <footer
       id="contact"
-      className="relative overflow-hidden border-t border-white/10 bg-[#090B10] pt-16 pb-8 text-stone-300"
+      className="relative overflow-hidden border-t border-white/10 bg-[#090B10] pt-12 pb-8 text-stone-300 sm:pt-16"
     >
       <div className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[600px] -translate-x-1/2 rounded-full bg-[#00D4FF]/10 blur-3xl" />
 
-      <div className="relative mx-auto max-w-7xl px-6">
-        <div className="grid grid-cols-1 gap-10 pb-12 md:grid-cols-2 lg:grid-cols-4">
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="grid grid-cols-1 gap-8 pb-10 sm:grid-cols-2 sm:gap-10 sm:pb-12 lg:grid-cols-4">
           {/* Column 1: Brand Info & Placeholder Logo */}
           <div className="space-y-4">
             <ConceptEyewearLogo size={46} light />

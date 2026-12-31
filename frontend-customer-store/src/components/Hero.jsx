@@ -160,7 +160,7 @@ export default function Hero({ onJumpTo }) {
             </span>
           </div>
 
-          <h1 className="font-serif-display text-4xl leading-[1.06] font-semibold tracking-tight text-white sm:text-6xl lg:text-[4rem]">
+          <h1 className="font-serif-display text-3xl leading-[1.08] font-semibold tracking-tight text-white sm:text-5xl lg:text-[4rem]">
             See the World
             <span className="block bg-gradient-to-r from-[#00D4FF] via-[#3B82F6] to-[#A855F7] bg-clip-text italic text-transparent">
               Differently.
@@ -213,7 +213,7 @@ export default function Hero({ onJumpTo }) {
         </div>
 
         {/* RIGHT COLUMN — Dynamic Floating & Cycling Eyewear Stage */}
-        <div className="relative z-10 flex h-[320px] items-center justify-center sm:h-[420px] lg:col-span-6 lg:h-[520px]">
+        <div className="relative z-10 flex h-[280px] items-center justify-center sm:h-[400px] lg:col-span-6 lg:h-[520px]">
           {/* Google Reviews Compact Pill */}
           <a
             href={
@@ -222,9 +222,9 @@ export default function Hero({ onJumpTo }) {
             }
             target="_blank"
             rel="noopener noreferrer"
-            className="absolute top-0 right-0 z-30 flex items-center gap-2 rounded-2xl border border-white/20 bg-white/95 px-3 py-1.5 text-slate-900 shadow-xl backdrop-blur-md transition hover:border-[#00D4FF]"
+            className="absolute top-0 right-0 z-30 flex items-center gap-1.5 rounded-2xl border border-white/20 bg-white/95 px-2.5 py-1 text-slate-900 shadow-xl backdrop-blur-md transition hover:border-[#00D4FF] sm:gap-2 sm:px-3 sm:py-1.5"
           >
-            <GoogleIcon className="h-4 w-4" />
+            <GoogleIcon className="h-4 w-4 shrink-0" />
             <div className="leading-tight">
               <div className="flex items-center gap-1">
                 {storeSettings?.googleRating && (
@@ -236,7 +236,7 @@ export default function Hero({ onJumpTo }) {
                   {[1, 2, 3, 4, 5].map((n) => (
                     <Star
                       key={n}
-                      className="h-3 w-3 fill-[#FBBC05] text-[#FBBC05]"
+                      className="h-2.5 w-2.5 fill-[#FBBC05] text-[#FBBC05] sm:h-3 sm:w-3"
                     />
                   ))}
                 </div>
@@ -258,7 +258,7 @@ export default function Hero({ onJumpTo }) {
               type="button"
               onClick={() => setActiveIdx((activeIdx + 1) % count)}
               title={satellites[0].title}
-              className="hero-sat-a absolute top-4 left-2 z-10 w-28 opacity-65 transition hover:opacity-100 sm:top-6 sm:left-6 sm:w-36"
+              className="hero-sat-a absolute top-4 left-0 z-10 w-20 opacity-55 transition hover:opacity-100 sm:top-6 sm:left-6 sm:w-32 lg:w-36"
             >
               <img
                 src={satellites[0].src}
@@ -273,7 +273,7 @@ export default function Hero({ onJumpTo }) {
               type="button"
               onClick={() => setActiveIdx((activeIdx + 2) % count)}
               title={satellites[1].title}
-              className="hero-sat-b absolute top-14 right-2 z-10 hidden w-28 opacity-60 transition hover:opacity-100 sm:block sm:w-36"
+              className="hero-sat-b absolute top-14 right-2 z-10 hidden w-28 opacity-60 transition hover:opacity-100 sm:block lg:w-36"
             >
               <img
                 src={satellites[1].src}
@@ -288,7 +288,7 @@ export default function Hero({ onJumpTo }) {
               type="button"
               onClick={() => setActiveIdx((activeIdx + 3) % count)}
               title={satellites[2].title}
-              className="hero-sat-c absolute bottom-6 left-4 z-20 w-28 opacity-75 transition hover:opacity-100 sm:bottom-8 sm:left-10 sm:w-40"
+              className="hero-sat-c absolute bottom-2 left-1 z-20 w-20 opacity-65 transition hover:opacity-100 sm:bottom-8 sm:left-10 sm:w-32 lg:w-40"
             >
               <img
                 src={satellites[2].src}
@@ -303,7 +303,7 @@ export default function Hero({ onJumpTo }) {
               type="button"
               onClick={() => setActiveIdx((activeIdx + 4) % count)}
               title={satellites[3].title}
-              className="hero-sat-a absolute right-2 bottom-8 z-10 w-28 opacity-65 transition hover:opacity-100 sm:right-4 sm:bottom-10 sm:w-36"
+              className="hero-sat-a absolute right-1 bottom-4 z-10 hidden w-24 opacity-60 transition hover:opacity-100 sm:right-4 sm:bottom-10 sm:block sm:w-32 lg:w-36"
             >
               <img
                 src={satellites[3].src}
@@ -315,7 +315,7 @@ export default function Hero({ onJumpTo }) {
 
           {/* Centerpiece Highlighted Glasses */}
           {activeAsset && (
-            <div className="hero-center-float relative z-20 flex w-[76%] max-w-[440px] flex-col items-center">
+            <div className="hero-center-float relative z-20 flex w-[78%] max-w-[300px] flex-col items-center sm:w-[76%] sm:max-w-[420px] lg:max-w-[440px]">
               <div className="pointer-events-none absolute inset-6 rounded-full bg-gradient-to-r from-[#00D4FF]/20 to-[#A855F7]/20 blur-3xl" />
               <img
                 key={activeAsset.id}

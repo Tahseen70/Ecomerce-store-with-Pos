@@ -32,7 +32,7 @@ const CategorySchema = new mongoose.Schema(
     },
     taxPercentage: {
       type: Number,
-      default: 10,
+      default: 0,
       min: 0,
       max: 100,
     },

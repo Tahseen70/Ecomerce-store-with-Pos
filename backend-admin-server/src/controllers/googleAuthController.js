@@ -145,10 +145,20 @@ const loginCustomer = async (req, res) => {
 
 const getCustomerProfile = async (req, res) => {
   try {
+    const orderQuery = [{ customerId: req.customer._id }];
+    if (req.customer.email) {
+      const escapedEmail = String(req.customer.email)
+        .trim()
+        .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      orderQuery.push({
+        "customerDetails.email": new RegExp(`^${escapedEmail}$`, "i"),
+      });
+    }
+
     const [orders, myReviews] = await Promise.all([
-      Order.find({ customerId: req.customer._id })
+      Order.find({ $or: orderQuery })
         .sort({ createdAt: -1 })
-        .limit(30),
+        .limit(50),
       Review.find({ customerId: req.customer._id }).select("orderId rating comment"),
     ]);
     return res.json({

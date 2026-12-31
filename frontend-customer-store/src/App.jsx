@@ -15,6 +15,8 @@ import {
   MessageCircle,
   Menu,
   X,
+  Moon,
+  Sun,
 } from "lucide-react";
 
 import store from "./app/store";
@@ -32,7 +34,7 @@ import Checkout from "./pages/Checkout";
 import CustomerAccount from "./pages/CustomerAccount";
 import TrackOrder from "./pages/TrackOrder";
 
-function Navbar({ onOpenContact }) {
+function Navbar({ onOpenContact, isDark, onToggleTheme }) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -51,73 +53,88 @@ function Navbar({ onOpenContact }) {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#090B10]/95 text-white backdrop-blur-lg">
-      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-2 px-4 sm:h-20 sm:px-6">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#090B10]/95 text-white shadow-lg shadow-black/20 backdrop-blur-lg">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-3 sm:h-[72px] sm:gap-5 sm:px-6">
         <Link to="/" className="group shrink-0">
-          <ConceptEyewearLogo size={38} light />
+          <ConceptEyewearLogo size={38} light compact />
         </Link>
 
         {/* Primary Navigation */}
-        <nav className="hidden items-center gap-6 text-xs font-bold tracking-wider text-stone-300 uppercase lg:flex">
+        <nav className="hidden items-center gap-1 text-[11px] font-semibold tracking-wider text-stone-300 uppercase lg:flex xl:gap-1.5">
           <Link
             to="/"
-            className="relative py-1 transition hover:text-[#00D4FF]"
+            className="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 uppercase transition hover:bg-white/5 hover:text-[#00D4FF]"
           >
             Home
           </Link>
           <button
             type="button"
             onClick={() => navFilter("OPTICAL", "eyeglasses")}
-            className="transition hover:text-[#00D4FF]"
+            className="shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3 py-1.5 uppercase transition hover:bg-white/5 hover:text-[#00D4FF]"
           >
             Glasses
           </button>
           <button
             type="button"
             onClick={() => navFilter("OPTICAL", "contact-lenses")}
-            className="transition hover:text-[#00D4FF]"
+            className="shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3 py-1.5 uppercase transition hover:bg-white/5 hover:text-[#00D4FF]"
           >
             Contacts
           </button>
           <button
             type="button"
             onClick={() => navFilter("OPTICAL", "sunglasses")}
-            className="transition hover:text-[#00D4FF]"
+            className="shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3 py-1.5 uppercase transition hover:bg-white/5 hover:text-[#00D4FF]"
           >
             Sun Glasses
           </button>
           <button
             type="button"
             onClick={() => navFilter("OPTICAL", "accessories")}
-            className="transition hover:text-[#00D4FF]"
+            className="shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3 py-1.5 uppercase transition hover:bg-white/5 hover:text-[#00D4FF]"
           >
             Accessories
           </button>
           <Link
             to="/track-order"
-            className="transition hover:text-[#00D4FF]"
+            className="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-cyan-300/90 uppercase transition hover:bg-cyan-500/10 hover:text-[#00D4FF]"
           >
             Track Order
           </Link>
         </nav>
 
         {/* Right Actions */}
-        <div className="flex items-center gap-2 sm:gap-2.5">
+        <div className="flex shrink-0 items-center gap-2">
+          <span className="mr-1 hidden h-5 w-px bg-white/10 lg:block" aria-hidden="true" />
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/5 text-stone-200 transition hover:border-[#00D4FF]/60 hover:bg-white/10 hover:text-[#00D4FF]"
+          >
+            {isDark ? (
+              <Sun className="h-4 w-4 text-amber-300" />
+            ) : (
+              <Moon className="h-4 w-4" />
+            )}
+          </button>
+
           <button
             type="button"
             onClick={onOpenContact}
-            className="hidden h-10 items-center gap-1.5 rounded-full border border-cyan-400/40 bg-cyan-500/10 px-4 text-xs font-bold text-cyan-200 transition hover:bg-[#00D4FF] hover:text-slate-950 sm:inline-flex"
+            className="hidden h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-cyan-400/35 bg-cyan-500/10 px-3.5 text-[11px] font-bold text-cyan-200 transition hover:border-[#00D4FF] hover:bg-[#00D4FF] hover:text-slate-950 xl:inline-flex"
           >
-            <MessageCircle className="h-3.5 w-3.5" />
+            <MessageCircle className="h-3.5 w-3.5 shrink-0" />
             Get in Touch
           </button>
 
           <Link
             to="/account"
-            className="flex h-10 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 text-xs font-bold text-white transition hover:border-[#00D4FF] sm:px-4"
+            className="flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 bg-white/5 px-3 text-[11px] font-bold text-white transition hover:border-[#00D4FF]/60 hover:bg-white/10 sm:px-3.5"
           >
-            <User className="h-4 w-4 text-[#00D4FF]" />
-            <span className="hidden sm:inline">
+            <User className="h-3.5 w-3.5 shrink-0 text-[#00D4FF]" />
+            <span className="hidden max-w-[90px] truncate sm:inline">
               {isAuthenticated ? customer?.name?.split(" ")[0] : "Account"}
             </span>
           </Link>
@@ -125,16 +142,17 @@ function Navbar({ onOpenContact }) {
           <button
             type="button"
             onClick={() => dispatch(setCartDrawerOpen(true))}
-            className="flex h-10 items-center gap-2 rounded-full bg-gradient-to-r from-[#00D4FF] via-[#3B82F6] to-[#A855F7] px-3.5 text-xs font-bold text-white shadow-md shadow-cyan-500/20 transition hover:opacity-95 sm:px-4"
+            className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-[#00D4FF] via-[#3B82F6] to-[#A855F7] px-3 text-[11px] font-bold text-white shadow-md shadow-cyan-500/20 transition hover:opacity-95 sm:px-3.5"
           >
-            <ShoppingCart className="h-4 w-4" />
-            <span>Cart ({cartCount})</span>
+            <ShoppingCart className="h-3.5 w-3.5 shrink-0" />
+            <span className="hidden sm:inline">Cart ({cartCount})</span>
+            <span className="sm:hidden">{cartCount}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white lg:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition hover:border-[#00D4FF]/60 lg:hidden"
           >
             {mobileOpen ? (
               <X className="h-4 w-4" />
@@ -207,7 +225,23 @@ function Navbar({ onOpenContact }) {
 export default function App() {
   const dispatch = useDispatch();
   const [contactOpen, setContactOpen] = useState(false);
+  const [isDark, setIsDark] = useState(() => {
+    try {
+      return localStorage.getItem("customer_theme") === "dark";
+    } catch {
+      return false;
+    }
+  });
   const storeSettings = useSelector((state) => state.catalog.storeSettings);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", isDark);
+    try {
+      localStorage.setItem("customer_theme", isDark ? "dark" : "light");
+    } catch {
+      // ignore storage errors
+    }
+  }, [isDark]);
 
   useEffect(() => {
     dispatch(fetchStoreCatalog());
@@ -217,7 +251,11 @@ export default function App() {
   return (
     <BrowserRouter>
       <div className="flex min-h-screen flex-col">
-        <Navbar onOpenContact={() => setContactOpen(true)} />
+        <Navbar
+          onOpenContact={() => setContactOpen(true)}
+          isDark={isDark}
+          onToggleTheme={() => setIsDark((prev) => !prev)}
+        />
         <main className="flex-1">
           <Routes>
             <Route path="/" element={<Home />} />
@@ -248,7 +286,7 @@ export default function App() {
         onClose={() => setContactOpen(false)}
         storeSettings={storeSettings}
       />
-      <ToastContainer position="bottom-left" />
+      <ToastContainer position="bottom-left" theme={isDark ? "dark" : "light"} />
     </BrowserRouter>
   );
 }

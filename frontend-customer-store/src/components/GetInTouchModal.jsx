@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { X, Send, Phone, MapPin, CheckCircle2 } from "lucide-react";
 import { toast } from "react-toastify";
+import CustomSelect from "./CustomSelect";
 
 export default function GetInTouchModal({ open, onClose, storeSettings }) {
   const [submitted, setSubmitted] = useState(false);
@@ -25,13 +26,13 @@ export default function GetInTouchModal({ open, onClose, storeSettings }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-      <div className="animate-fade-up relative w-full max-w-lg overflow-hidden rounded-[2rem] border border-stone-200 bg-[#F8FAFC] shadow-2xl">
+      <div className="animate-fade-up relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-stone-200 bg-[#F8FAFC] shadow-2xl sm:rounded-[2rem]">
         <div className="flex items-center justify-between border-b border-stone-200 bg-white px-6 py-4">
           <div>
             <p className="text-[10px] font-bold tracking-widest text-[#06B6D4] uppercase">
               Concept Eyewear Concierge
             </p>
-            <h3 className="font-serif-display text-xl font-bold text-stone-900">
+            <h3 className="font-serif-display text-xl font-bold text-[#1E3A8A]">
               Get in Touch With Us
             </h3>
           </div>
@@ -47,7 +48,7 @@ export default function GetInTouchModal({ open, onClose, storeSettings }) {
         {submitted ? (
           <div className="p-10 text-center">
             <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-700" />
-            <p className="font-serif-display mt-3 text-xl font-bold text-stone-900">
+            <p className="font-serif-display mt-3 text-xl font-bold text-[#1C1F26]">
               Thank You!
             </p>
             <p className="mt-1 text-xs text-stone-500">
@@ -84,16 +85,30 @@ export default function GetInTouchModal({ open, onClose, storeSettings }) {
               />
             </div>
 
-            <select
+            <CustomSelect
               value={form.topic}
-              onChange={(e) => setForm({ ...form, topic: e.target.value })}
-              className="h-11 w-full rounded-xl border border-stone-300 bg-white px-3.5 text-sm focus:border-stone-900 focus:outline-none"
-            >
-              <option>Eye Exam &amp; Prescription Consultation</option>
-              <option>Frame Styling Appointment</option>
-              <option>Contact Lens Fitting</option>
-              <option>Order Status &amp; Delivery</option>
-            </select>
+              onChange={(val) => setForm({ ...form, topic: val })}
+              ariaLabel="Inquiry topic"
+              triggerClassName="h-11 rounded-xl border-slate-300 px-3.5 text-sm font-medium"
+              options={[
+                {
+                  value: "Eye Exam & Prescription Consultation",
+                  label: "Eye Exam & Prescription Consultation",
+                },
+                {
+                  value: "Frame Styling Appointment",
+                  label: "Frame Styling Appointment",
+                },
+                {
+                  value: "Contact Lens Fitting",
+                  label: "Contact Lens Fitting",
+                },
+                {
+                  value: "Order Status & Delivery",
+                  label: "Order Status & Delivery",
+                },
+              ]}
+            />
 
             <textarea
               rows={3}

@@ -9,7 +9,7 @@ const SettingSchema = new mongoose.Schema(
     },
     tagline: {
       type: String,
-      default: "Precision Optics & Studio Café — Pakistan",
+      default: "Precision Optics, Glasses & Lenses — Pakistan",
       trim: true,
     },
     storeAddress: {
@@ -69,6 +69,85 @@ const SettingSchema = new mongoose.Schema(
       type: String,
       default: "",
       trim: true,
+    },
+    advancePaymentPercent: {
+      type: Number,
+      default: 50,
+      min: 0,
+      max: 100,
+    },
+    bankName: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    bankAccountTitle: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    bankAccountNumber: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    bankIban: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    bankBranch: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    bankQrImage: {
+      type: String,
+      default: "",
+    },
+    bankQrPublicId: {
+      type: String,
+      default: "",
+    },
+    paymentInstructions: {
+      type: String,
+      default:
+        "Please transfer the advance amount to the bank account below and include your phone number or name in the payment reference. Once transferred, mark the payment as paid so our team can verify and confirm your order.",
+      trim: true,
+    },
+    taxEnabled: {
+      type: Boolean,
+      default: false,
+    },
+    taxCashPercent: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 100,
+    },
+    taxCardPercent: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 100,
+    },
+    taxTransferPercent: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 100,
+    },
+    customBrands: {
+      type: [String],
+      default: [],
+    },
+    customFrameShapes: {
+      type: [String],
+      default: [],
+    },
+    customMaterials: {
+      type: [String],
+      default: [],
     },
   },
   { timestamps: true },

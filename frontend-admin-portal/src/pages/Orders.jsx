@@ -12,13 +12,18 @@ import {
   Monitor,
   Eye,
   X,
+  Check,
+  XCircle,
+  Landmark,
 } from "lucide-react";
 import api from "../services/api";
 import { getAdminSocket } from "../services/socketClient";
 import { setPrintModal } from "../features/posBillingSlice";
 import ReceiptPrint from "../components/ReceiptPrint";
+import CustomSelect from "../components/CustomSelect";
 
 const STATUS_BADGE = {
+  PENDING_PAYMENT: "bg-amber-500/20 text-amber-300 border-amber-500/40",
   CONFIRMED: "bg-sky-500/15 text-sky-300 border-sky-500/30",
   PROCESSING: "bg-amber-500/15 text-amber-300 border-amber-500/30",
   READY: "bg-indigo-500/15 text-indigo-300 border-indigo-500/30",
@@ -38,6 +43,41 @@ export default function Orders() {
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [search, setSearch] = useState("");
   const [selectedOrder, setSelectedOrder] = useState(null);
+  const [verifyingId, setVerifyingId] = useState(null);
+
+  const handleVerifyPayment = async (orderId, action) => {
+    let reason = "";
+    if (action === "REJECT") {
+      const input = window.prompt(
+        "Optional reason for rejecting this payment (shown to customer):",
+        "Advance bank transfer was not received in our account.",
+      );
+      if (input === null) return;
+      reason = input;
+    }
+    try {
+      setVerifyingId(orderId);
+      const { data } = await api.patch(`/orders/${orderId}/verify-payment`, {
+        action,
+        reason,
+      });
+      setOrders((prev) =>
+        prev.map((o) => (o._id === orderId ? data.order : o)),
+      );
+      if (selectedOrder?._id === orderId) {
+        setSelectedOrder(data.order);
+      }
+      toast.success(
+        action === "ACCEPT"
+          ? "Payment verified — order confirmed!"
+          : "Payment rejected — order cancelled & items restocked.",
+      );
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to verify payment");
+    } finally {
+      setVerifyingId(null);
+    }
+  };
 
   const loadOrders = async () => {
     try {
@@ -101,6 +141,9 @@ export default function Orders() {
 
   const webCount = orders.filter((o) => o.source === "WEB_STORE").length;
   const posCount = orders.filter((o) => o.source === "POS_TERMINAL").length;
+  const pendingVerificationCount = orders.filter(
+    (o) => o.paymentStatus === "PENDING_VERIFICATION",
+  ).length;
 
   return (
     <div className="space-y-5">
@@ -152,18 +195,25 @@ export default function Orders() {
           })}
         </div>
 
-        <select
+        <CustomSelect
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="h-11 rounded-xl border border-slate-800 bg-slate-900 px-3.5 text-xs font-semibold text-white"
-        >
-          <option value="ALL">All Statuses</option>
-          <option value="CONFIRMED">Confirmed</option>
-          <option value="PROCESSING">Processing</option>
-          <option value="READY">Ready</option>
-          <option value="COMPLETED">Completed</option>
-          <option value="CANCELLED">Cancelled</option>
-        </select>
+          onChange={(val) => setStatusFilter(val)}
+          ariaLabel="Filter by order status"
+          className="w-full sm:w-56"
+          triggerClassName="h-11 rounded-xl border-slate-800 bg-slate-900 px-3.5 text-xs"
+          options={[
+            { value: "ALL", label: "All Statuses" },
+            {
+              value: "PENDING_PAYMENT",
+              label: `Awaiting Payment (${pendingVerificationCount})`,
+            },
+            { value: "CONFIRMED", label: "Confirmed" },
+            { value: "PROCESSING", label: "Processing" },
+            { value: "READY", label: "Ready" },
+            { value: "COMPLETED", label: "Completed" },
+            { value: "CANCELLED", label: "Cancelled" },
+          ]}
+        />
 
         <div className="relative w-full flex-1 sm:min-w-[220px]">
           <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -231,21 +281,62 @@ export default function Orders() {
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <select
-                  value={ord.orderStatus}
-                  onChange={(e) => handleStatusChange(ord._id, e.target.value)}
-                  className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-bold ${
-                    STATUS_BADGE[ord.orderStatus] ||
-                    "border-slate-700 bg-slate-800 text-slate-200"
-                  }`}
-                >
-                  <option value="CONFIRMED">CONFIRMED</option>
-                  <option value="PROCESSING">PROCESSING</option>
-                  <option value="READY">READY</option>
-                  <option value="COMPLETED">COMPLETED</option>
-                  <option value="CANCELLED">CANCELLED</option>
-                </select>
+                {ord.orderStatus === "PENDING_PAYMENT" &&
+                ord.paymentStatus === "PENDING_VERIFICATION" ? (
+                  <div className="flex w-full flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-2.5">
+                    <div>
+                      <span className="inline-block text-[10px] font-bold tracking-wider text-amber-300 uppercase">
+                        Pending Verification
+                      </span>
+                      <p className="text-[11px] font-semibold text-amber-200">
+                        Advance: {currencySymbol}{" "}
+                        {Number(ord.advancePaymentAmount || 0).toLocaleString()}
+                        {ord.paymentReference ? ` • TXN: ${ord.paymentReference}` : ""}
+                      </p>
+                    </div>
+                    <div className="flex gap-1.5">
+                      <button
+                        type="button"
+                        disabled={verifyingId === ord._id}
+                        onClick={() => handleVerifyPayment(ord._id, "ACCEPT")}
+                        className="rounded-lg bg-emerald-600 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-emerald-500 disabled:opacity-50"
+                      >
+                        Accept
+                      </button>
+                      <button
+                        type="button"
+                        disabled={verifyingId === ord._id}
+                        onClick={() => handleVerifyPayment(ord._id, "REJECT")}
+                        className="rounded-lg bg-rose-600 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-rose-500 disabled:opacity-50"
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <select
+                      value={ord.orderStatus}
+                      onChange={(e) => handleStatusChange(ord._id, e.target.value)}
+                      className={`admin-select rounded-lg border py-1.5 pl-2.5 text-[11px] font-bold ${
+                        STATUS_BADGE[ord.orderStatus] ||
+                        "border-slate-700 bg-slate-800 text-slate-200"
+                      }`}
+                    >
+                      <option value="CONFIRMED">CONFIRMED</option>
+                      <option value="PROCESSING">PROCESSING</option>
+                      <option value="READY">READY</option>
+                      <option value="COMPLETED">COMPLETED</option>
+                      <option value="CANCELLED">CANCELLED</option>
+                    </select>
 
+                    {ord.paymentReference && (
+                      <p className="font-mono-num w-full rounded-lg border border-cyan-500/25 bg-cyan-500/10 px-2.5 py-1 text-[10px] font-semibold text-cyan-300">
+                        TXN: {ord.paymentReference}
+                      </p>
+                    )}
+                  </>
+                )}
                 <div className="flex gap-1.5">
                   <button
                     type="button"
@@ -340,22 +431,67 @@ export default function Orders() {
                       {ord.items?.length || 0} item(s) • {ord.deliveryMode}
                     </td>
                     <td className="px-4 py-3">
-                      <select
-                        value={ord.orderStatus}
-                        onChange={(e) =>
-                          handleStatusChange(ord._id, e.target.value)
-                        }
-                        className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold ${
-                          STATUS_BADGE[ord.orderStatus] ||
-                          "border-slate-700 bg-slate-800 text-slate-200"
-                        }`}
-                      >
-                        <option value="CONFIRMED">CONFIRMED</option>
-                        <option value="PROCESSING">PROCESSING</option>
-                        <option value="READY">READY</option>
-                        <option value="COMPLETED">COMPLETED</option>
-                        <option value="CANCELLED">CANCELLED</option>
-                      </select>
+                      {ord.orderStatus === "PENDING_PAYMENT" &&
+                      ord.paymentStatus === "PENDING_VERIFICATION" ? (
+                        <div>
+                          <span className="inline-block rounded-lg border border-amber-500/35 bg-amber-500/15 px-2.5 py-1 text-[10px] font-bold tracking-wider text-amber-300 uppercase">
+                            Pending Verification
+                          </span>
+                          {ord.paymentReference && (
+                            <p
+                              title={`Transaction ID / Ref: ${ord.paymentReference}`}
+                              className="font-mono-num mt-1.5 max-w-[190px] truncate rounded-md border border-cyan-500/25 bg-cyan-500/10 px-2 py-0.5 text-[10px] font-semibold text-cyan-300"
+                            >
+                              TXN: {ord.paymentReference}
+                            </p>
+                          )}
+                          <div className="mt-1.5 flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              disabled={verifyingId === ord._id}
+                              onClick={() => handleVerifyPayment(ord._id, "ACCEPT")}
+                              className="rounded-md bg-emerald-600 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-emerald-500 disabled:opacity-50"
+                            >
+                              Accept
+                            </button>
+                            <button
+                              type="button"
+                              disabled={verifyingId === ord._id}
+                              onClick={() => handleVerifyPayment(ord._id, "REJECT")}
+                              className="rounded-md bg-rose-600 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-rose-500 disabled:opacity-50"
+                            >
+                              Reject
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div>
+                          <select
+                            value={ord.orderStatus}
+                            onChange={(e) =>
+                              handleStatusChange(ord._id, e.target.value)
+                            }
+                            className={`admin-select rounded-lg border py-1 pl-2.5 text-[11px] font-bold ${
+                              STATUS_BADGE[ord.orderStatus] ||
+                              "border-slate-700 bg-slate-800 text-slate-200"
+                            }`}
+                          >
+                            <option value="CONFIRMED">CONFIRMED</option>
+                            <option value="PROCESSING">PROCESSING</option>
+                            <option value="READY">READY</option>
+                            <option value="COMPLETED">COMPLETED</option>
+                            <option value="CANCELLED">CANCELLED</option>
+                          </select>
+                          {ord.paymentReference && (
+                            <p
+                              title={`Transaction ID / Ref: ${ord.paymentReference}`}
+                              className="font-mono-num mt-1.5 max-w-[190px] truncate rounded-md border border-cyan-500/25 bg-cyan-500/10 px-2 py-0.5 text-[10px] font-semibold text-cyan-300"
+                            >
+                              TXN: {ord.paymentReference}
+                            </p>
+                          )}
+                        </div>
+                      )}
                     </td>
                     <td className="font-mono-num px-4 py-3 text-right font-bold text-emerald-400">
                       {currencySymbol} {Number(ord.grandTotal).toLocaleString()}
@@ -513,19 +649,78 @@ export default function Orders() {
                   {currencySymbol}{" "}
                   {Number(selectedOrder.grandTotal).toLocaleString()}
                 </span>
+                {selectedOrder.advancePaymentPercent > 0 && (
+                  <p className="mt-1 flex items-center gap-1.5 text-[11px] text-amber-300">
+                    <Landmark className="h-3.5 w-3.5" />
+                    Advance ({selectedOrder.advancePaymentPercent}%):{" "}
+                    <span className="font-mono-num font-bold">
+                      {currencySymbol}{" "}
+                      {Number(selectedOrder.advancePaymentAmount || 0).toLocaleString()}
+                    </span>{" "}
+                    • Remaining:{" "}
+                    <span className="font-mono-num font-bold">
+                      {currencySymbol}{" "}
+                      {Number(selectedOrder.remainingAmount || 0).toLocaleString()}
+                    </span>
+                  </p>
+                )}
+                {selectedOrder.paymentReference && (
+                  <p className="mt-0.5 text-[11px] text-slate-300">
+                    Ref / Sender Note:{" "}
+                    <span className="font-mono-num font-bold text-white">
+                      {selectedOrder.paymentReference}
+                    </span>
+                  </p>
+                )}
+                {selectedOrder.paymentRejectionReason && (
+                  <p className="mt-0.5 text-[11px] text-rose-400">
+                    Rejection Reason: {selectedOrder.paymentRejectionReason}
+                  </p>
+                )}
               </div>
-              {selectedOrder.orderStatus !== "COMPLETED" && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    handleStatusChange(selectedOrder._id, "COMPLETED")
-                  }
-                  className="flex h-10 items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white hover:bg-emerald-500"
-                >
-                  <CheckCircle2 className="h-4 w-4" />
-                  Mark Completed
-                </button>
-              )}
+
+              <div className="flex flex-wrap items-center gap-2">
+                {selectedOrder.paymentStatus === "PENDING_VERIFICATION" && (
+                  <>
+                    <button
+                      type="button"
+                      disabled={verifyingId === selectedOrder._id}
+                      onClick={() =>
+                        handleVerifyPayment(selectedOrder._id, "ACCEPT")
+                      }
+                      className="flex h-10 items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white hover:bg-emerald-500 disabled:opacity-50"
+                    >
+                      <Check className="h-4 w-4" />
+                      Accept Payment
+                    </button>
+                    <button
+                      type="button"
+                      disabled={verifyingId === selectedOrder._id}
+                      onClick={() =>
+                        handleVerifyPayment(selectedOrder._id, "REJECT")
+                      }
+                      className="flex h-10 items-center gap-1.5 rounded-xl bg-rose-600 px-4 text-xs font-bold text-white hover:bg-rose-500 disabled:opacity-50"
+                    >
+                      <XCircle className="h-4 w-4" />
+                      Reject
+                    </button>
+                  </>
+                )}
+                {selectedOrder.orderStatus !== "COMPLETED" &&
+                  selectedOrder.orderStatus !== "CANCELLED" &&
+                  selectedOrder.paymentStatus !== "PENDING_VERIFICATION" && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleStatusChange(selectedOrder._id, "COMPLETED")
+                      }
+                      className="flex h-10 items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white hover:bg-emerald-500"
+                    >
+                      <CheckCircle2 className="h-4 w-4" />
+                      Mark Completed
+                    </button>
+                  )}
+              </div>
             </div>
           </div>
         </div>

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { X, ShieldCheck } from "lucide-react";
+import CustomSelect from "./CustomSelect";
 
 const ROLE_MATRIX = {
   SUPER_ADMIN: [
@@ -115,15 +116,18 @@ export default function RolePermissionsModal({ staffMember, onClose, onSave }) {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="mb-1 block text-xs text-slate-400">Role</label>
-              <select
+              <CustomSelect
                 value={form.role}
-                onChange={(e) => setForm({ ...form, role: e.target.value })}
-                className="h-10 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white"
-              >
-                <option value="CASHIER">CASHIER</option>
-                <option value="MANAGER">MANAGER</option>
-                <option value="SUPER_ADMIN">SUPER_ADMIN</option>
-              </select>
+                onChange={(val) => setForm({ ...form, role: val })}
+                ariaLabel="Staff Role"
+                searchable={false}
+                triggerClassName="h-10 rounded-xl px-3 text-sm"
+                options={[
+                  { value: "CASHIER", label: "CASHIER" },
+                  { value: "MANAGER", label: "MANAGER" },
+                  { value: "SUPER_ADMIN", label: "SUPER_ADMIN" },
+                ]}
+              />
             </div>
             <div>
               <label className="mb-1 block text-xs text-slate-400">
