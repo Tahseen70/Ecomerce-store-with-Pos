@@ -51,7 +51,7 @@ export default function Footer({ storeSettings }) {
               studio. Handcrafted titanium frames, Zeiss-grade prescription
               lenses, and single-origin coffee.
             </p>
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#C5A059]/30 bg-[#C5A059]/10 px-3 py-1 text-[11px] font-semibold text-[#C5A059]">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#06B6D4]/30 bg-[#06B6D4]/10 px-3 py-1 text-[11px] font-semibold text-[#06B6D4]">
               <Sparkles className="h-3 w-3" />
               Same-Day Lens Edging in Islamabad
             </div>
@@ -64,7 +64,7 @@ export default function Footer({ storeSettings }) {
             </h4>
             <ul className="space-y-3 text-sm text-stone-400">
               <li className="flex items-center gap-2.5">
-                <Phone className="h-4 w-4 text-[#C5A059]" />
+                <Phone className="h-4 w-4 text-[#06B6D4]" />
                 <span>
                   UAN: <strong className="text-white">{phone}</strong>
                 </span>
@@ -76,7 +76,7 @@ export default function Footer({ storeSettings }) {
                 </span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Clock className="h-4 w-4 text-[#C5A059]" />
+                <Clock className="h-4 w-4 text-[#06B6D4]" />
                 <span>11:00 AM – 10:30 PM Daily</span>
               </li>
             </ul>
@@ -88,7 +88,7 @@ export default function Footer({ storeSettings }) {
               Flagship Studio
             </h4>
             <p className="text-sm leading-relaxed text-stone-400">
-              <MapPin className="mr-1.5 inline h-4 w-4 text-[#C5A059]" />
+              <MapPin className="mr-1.5 inline h-4 w-4 text-[#06B6D4]" />
               <strong className="text-white">Islamabad Studio:</strong>{" "}
               {address}
             </p>
@@ -104,20 +104,20 @@ export default function Footer({ storeSettings }) {
               <span className="text-xs font-bold tracking-widest text-stone-400 uppercase">
                 Powered By
               </span>
-              <span className="h-2 w-2 animate-pulse rounded-full bg-[#C5A059]" />
+              <span className="h-2 w-2 animate-pulse rounded-full bg-[#06B6D4]" />
             </div>
             <a
               href="https://planitsoftwaresolutions.tech/"
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex w-full max-w-[230px] flex-col items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 text-center transition duration-300 hover:-translate-y-1 hover:border-[#C5A059]/60 hover:bg-white/10 hover:shadow-xl"
+              className="group flex w-full max-w-[230px] flex-col items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 text-center transition duration-300 hover:-translate-y-1 hover:border-[#06B6D4]/60 hover:bg-white/10 hover:shadow-xl"
             >
               <img
                 src="/assets/company.png"
                 alt="PlanIT Software Solutions"
                 className="h-14 w-auto object-contain brightness-110 transition duration-300 group-hover:scale-105"
               />
-              <span className="rounded-full bg-[#C5A059]/15 px-3 py-1 text-[10px] font-bold tracking-wider text-[#C5A059] uppercase">
+              <span className="rounded-full bg-[#06B6D4]/15 px-3 py-1 text-[10px] font-bold tracking-wider text-[#06B6D4] uppercase">
                 Official Technology Partner
               </span>
             </a>

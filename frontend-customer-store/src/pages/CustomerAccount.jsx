@@ -134,7 +134,7 @@ export default function CustomerAccount() {
       <div className="mx-auto max-w-md px-6 py-16">
         <div className="rounded-[2rem] border border-stone-200 bg-white p-8 shadow-xl">
           <div className="mb-6 text-center">
-            <p className="text-xs font-bold tracking-widest text-[#C5A059] uppercase">
+            <p className="text-xs font-bold tracking-widest text-[#06B6D4] uppercase">
               Atelier Member Circle
             </p>
             <h1 className="font-serif-display mt-1 text-3xl font-bold text-stone-900">
@@ -188,7 +188,7 @@ export default function CustomerAccount() {
             <button
               type="submit"
               disabled={loading}
-              className="h-12 w-full rounded-full bg-[#141517] text-xs font-bold tracking-wider text-white uppercase hover:bg-stone-800"
+              className="h-12 w-full rounded-full bg-[#090B10] text-xs font-bold tracking-wider text-white uppercase hover:bg-stone-800"
             >
               {loading
                 ? "Please wait..."
@@ -220,7 +220,7 @@ export default function CustomerAccount() {
                   password: "customer123",
                 })
               }
-              className="flex items-center gap-1 font-bold text-[#C5A059]"
+              className="flex items-center gap-1 font-bold text-[#06B6D4]"
             >
               <Sparkles className="h-3.5 w-3.5" />
               Fill Demo
@@ -235,7 +235,7 @@ export default function CustomerAccount() {
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:space-y-8 sm:px-6 sm:py-10">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-stone-200 bg-white p-6">
         <div className="flex items-center gap-4">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#141517] text-[#C5A059]">
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#090B10] text-[#06B6D4]">
             <User className="h-6 w-6" />
           </div>
           <div>
@@ -262,7 +262,7 @@ export default function CustomerAccount() {
         {/* Saved Optical Prescriptions */}
         <div className="rounded-3xl border border-stone-200 bg-white p-6">
           <h2 className="mb-4 flex items-center gap-2 font-serif-display text-xl font-bold">
-            <Eye className="h-5 w-5 text-[#C5A059]" />
+            <Eye className="h-5 w-5 text-[#06B6D4]" />
             Saved Optical Prescriptions
           </h2>
 
@@ -509,11 +509,11 @@ export default function CustomerAccount() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
           <form
             onSubmit={handleSubmitReview}
-            className="animate-fade-up w-full max-w-md rounded-[2rem] border border-stone-200 bg-[#FAF8F5] p-6 shadow-2xl"
+            className="animate-fade-up w-full max-w-md rounded-[2rem] border border-stone-200 bg-[#F8FAFC] p-6 shadow-2xl"
           >
             <div className="mb-4 flex items-center justify-between">
               <div>
-                <p className="text-[10px] font-bold tracking-widest text-[#C5A059] uppercase">
+                <p className="text-[10px] font-bold tracking-widest text-[#06B6D4] uppercase">
                   Order #{reviewOrder.orderNumber}
                 </p>
                 <h3 className="font-serif-display text-xl font-bold text-stone-900">
@@ -545,7 +545,7 @@ export default function CustomerAccount() {
                       <Star
                         className={`h-6 w-6 ${
                           n <= reviewForm.rating
-                            ? "fill-[#C5A059] text-[#C5A059]"
+                            ? "fill-[#06B6D4] text-[#06B6D4]"
                             : "text-stone-300"
                         }`}
                       />
@@ -590,7 +590,7 @@ export default function CustomerAccount() {
               <button
                 type="submit"
                 disabled={submittingReview}
-                className="h-11 w-full rounded-full bg-[#141517] text-xs font-bold tracking-wider text-white uppercase hover:bg-[#1B4332] disabled:opacity-50"
+                className="h-11 w-full rounded-full bg-[#090B10] text-xs font-bold tracking-wider text-white uppercase hover:bg-[#3B82F6] disabled:opacity-50"
               >
                 {submittingReview ? "Submitting..." : "Submit Feedback"}
               </button>

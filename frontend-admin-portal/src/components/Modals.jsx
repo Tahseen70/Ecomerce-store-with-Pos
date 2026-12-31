@@ -85,7 +85,7 @@ export function LineItemEditModal({ lineItem, onClose, onSave }) {
               </label>
 
               {attachRx && (
-                <div className="mt-3 grid grid-cols-4 gap-2 text-xs">
+                <div className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
                   <div>
                     <span className="text-[10px] text-slate-400">OD SPH</span>
                     <input

@@ -74,7 +74,7 @@ export default function ProductDetail() {
         {/* Details */}
         <div className="flex flex-col justify-between space-y-6">
           <div>
-            <p className="text-xs font-bold tracking-widest text-[#C5A059] uppercase">
+            <p className="text-xs font-bold tracking-widest text-[#06B6D4] uppercase">
               {product.brand} • SKU {product.sku}
             </p>
             <h1 className="font-serif-display mt-2 text-2xl font-bold text-stone-900 sm:text-4xl">
@@ -117,7 +117,7 @@ export default function ProductDetail() {
                       onClick={() => setVariantIdx(i)}
                       className={`h-8 w-8 rounded-full border-2 transition ${
                         i === variantIdx
-                          ? "scale-110 border-stone-900 ring-2 ring-[#C5A059]/40"
+                          ? "scale-110 border-stone-900 ring-2 ring-[#06B6D4]/40"
                           : "border-stone-200"
                       }`}
                       style={{ backgroundColor: v.colorHex }}
@@ -132,7 +132,7 @@ export default function ProductDetail() {
               product.opticalSpecs?.frameShape !== "N/A" && (
                 <div className="mt-6 rounded-2xl border border-stone-200 bg-white p-4">
                   <p className="mb-2 flex items-center gap-1.5 text-xs font-bold tracking-wider text-stone-500 uppercase">
-                    <Ruler className="h-4 w-4 text-[#C5A059]" />
+                    <Ruler className="h-4 w-4 text-[#06B6D4]" />
                     Optical Dimensions
                   </p>
                   <div className="grid grid-cols-3 gap-3 font-mono-num text-xs">
@@ -165,9 +165,9 @@ export default function ProductDetail() {
                 type="button"
                 disabled={product.stockQuantity <= 0}
                 onClick={() => setConfigOpen(true)}
-                className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#141517] text-xs font-bold tracking-widest text-white uppercase shadow-xl transition hover:bg-[#1B4332] disabled:opacity-40"
+                className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#090B10] text-xs font-bold tracking-widest text-white uppercase shadow-xl transition hover:bg-[#3B82F6] disabled:opacity-40"
               >
-                <Sparkles className="h-4 w-4 text-[#C5A059]" />
+                <Sparkles className="h-4 w-4 text-[#06B6D4]" />
                 Configure Prescription & Lenses
               </button>
             ) : (
@@ -183,7 +183,7 @@ export default function ProductDetail() {
                     }),
                   )
                 }
-                className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#141517] text-xs font-bold tracking-widest text-white uppercase shadow-xl transition hover:bg-[#1B4332] disabled:opacity-40"
+                className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#090B10] text-xs font-bold tracking-widest text-white uppercase shadow-xl transition hover:bg-[#3B82F6] disabled:opacity-40"
               >
                 <ShoppingBag className="h-4 w-4" />
                 Add to Atelier Bag

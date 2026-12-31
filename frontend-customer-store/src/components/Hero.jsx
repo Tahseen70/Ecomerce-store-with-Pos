@@ -1,21 +1,25 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useSelector } from "react-redux";
+import { Link } from "react-router-dom";
 import {
   ArrowRight,
-  ChevronLeft,
-  ChevronRight,
+  Eye,
   ExternalLink,
+  Layers,
   Radio,
+  Ruler,
+  ShieldCheck,
+  Sparkles,
   Star,
   Sun,
 } from "lucide-react";
 
-const CAROUSEL_SLIDES = [
+const STUDIO_LOOKS = [
   {
     id: "titanium",
-    tag: "SIGNATURE OPTICAL",
-    title: "Sculpted Beta-Titanium",
-    subtitle: "Featherlight 11g frames paired with Zeiss-grade BlueCut lenses.",
+    badge: "BETA-TITANIUM",
+    title: "Aether Minimalist",
+    specs: "51 □ 19 — 145 mm • 11g Featherlight",
     image:
       "https://images.unsplash.com/photo-1574258495973-f010dfbb5371?auto=format&fit=crop&w=1200&q=85",
     domainType: "OPTICAL",
@@ -23,26 +27,57 @@ const CAROUSEL_SLIDES = [
     cta: "Shop Eyeglasses",
   },
   {
-    id: "sunglasses",
-    tag: "UV400 POLARIZED",
-    title: "Sun-Ready Icons",
-    subtitle: "Hand-finished Italian acetate with 100% UVA/UVB protection.",
+    id: "acetate",
+    badge: "ITALIAN ACETATE",
+    title: "Sculpted Tortoise & Noir",
+    specs: "53 □ 18 — 142 mm • Hand-Polished",
+    image:
+      "https://images.unsplash.com/photo-1591076482161-42ce6da69f67?auto=format&fit=crop&w=1200&q=85",
+    domainType: "OPTICAL",
+    categorySlug: "eyeglasses",
+    cta: "Explore Acetate",
+  },
+  {
+    id: "polarized",
+    badge: "UV400 POLARIZED",
+    title: "Solaris Aviator",
+    specs: "55 □ 16 — 148 mm • Glare-Shield",
     image:
       "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=1200&q=85",
     domainType: "OPTICAL",
     categorySlug: "sunglasses",
-    cta: "Explore Sunglasses",
+    cta: "Shop Sunglasses",
+  },
+];
+
+const LENS_COATINGS = [
+  {
+    id: "clear",
+    label: "Clear AR+",
+    desc: "99.4% light transmission • Multi-layer anti-reflective",
+    overlayClass: "bg-cyan-400/5",
+    dotClass: "bg-white",
   },
   {
-    id: "precision",
-    tag: "DIGITAL OPTOMETRY",
-    title: "Computerized Eye Testing",
-    subtitle: "Qualified opticians & same-day precision edging in Islamabad.",
-    image:
-      "https://images.unsplash.com/photo-1591076482161-42ce6da69f67?auto=format&fit=crop&w=1200&q=85",
-    domainType: "OPTICAL",
-    categorySlug: "ALL",
-    cta: "Browse Full Catalog",
+    id: "bluecut",
+    label: "BlueCut Digital",
+    desc: "Filters 420nm screen glare • Ideal for work & study",
+    overlayClass: "bg-cyan-500/20 mix-blend-screen",
+    dotClass: "bg-[#00D4FF]",
+  },
+  {
+    id: "photochromic",
+    label: "Transitions",
+    desc: "Adapts indoors to sunlight in seconds • UV400",
+    overlayClass: "bg-purple-600/25 mix-blend-multiply",
+    dotClass: "bg-[#A855F7]",
+  },
+  {
+    id: "polarized",
+    label: "Sun Polarized",
+    desc: "Blocks 100% UVA/UVB & harsh road reflections",
+    overlayClass: "bg-slate-950/45",
+    dotClass: "bg-[#3B82F6]",
   },
 ];
 
@@ -74,63 +109,60 @@ export default function Hero({ onJumpTo }) {
     (state) => state.catalog,
   );
   const currencySymbol = storeSettings?.currencySymbol || "Rs.";
-  const [activeSlide, setActiveSlide] = useState(0);
 
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % CAROUSEL_SLIDES.length);
-    }, 5500);
-    return () => clearInterval(timer);
-  }, []);
+  const [lookIdx, setLookIdx] = useState(0);
+  const [coatingIdx, setCoatingIdx] = useState(1);
 
-  const current = CAROUSEL_SLIDES[activeSlide];
-
-  const prevSlide = () =>
-    setActiveSlide(
-      (prev) => (prev - 1 + CAROUSEL_SLIDES.length) % CAROUSEL_SLIDES.length,
-    );
-  const nextSlide = () =>
-    setActiveSlide((prev) => (prev + 1) % CAROUSEL_SLIDES.length);
+  const activeLook = STUDIO_LOOKS[lookIdx];
+  const activeCoating = LENS_COATINGS[coatingIdx];
 
   return (
-    <section className="relative overflow-hidden bg-[#090B10] text-white">
-      {/* Subtle static ambient color glow matching the logo cyan & purple */}
-      <div className="pointer-events-none absolute -top-40 -left-32 h-[420px] w-[420px] rounded-full bg-[#00D4FF]/12 blur-[120px]" />
-      <div className="pointer-events-none absolute right-[-10%] bottom-[-25%] h-[420px] w-[420px] rounded-full bg-[#A855F7]/15 blur-[120px]" />
+    <section className="relative overflow-hidden bg-[#07090F] text-white">
+      {/* Subtle Optical Precision Grid + Logo Ambient Glows */}
+      <div
+        className="pointer-events-none absolute inset-0 opacity-[0.07]"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, #00D4FF 1px, transparent 1px), linear-gradient(to bottom, #A855F7 1px, transparent 1px)",
+          backgroundSize: "48px 48px",
+        }}
+      />
+      <div className="pointer-events-none absolute -top-36 -left-36 h-[420px] w-[420px] rounded-full bg-[#00D4FF]/15 blur-[130px]" />
+      <div className="pointer-events-none absolute right-[-10%] bottom-[-25%] h-[420px] w-[420px] rounded-full bg-[#A855F7]/20 blur-[130px]" />
 
       <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-12 lg:gap-10 lg:py-16">
-        {/* LEFT CONTENT */}
+        {/* LEFT COLUMN — Optician Authority & CTAs */}
         <div className="space-y-6 lg:col-span-5">
-          <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/25 bg-white/5 px-4 py-1.5 text-[11px] font-bold tracking-widest text-[#00D4FF] uppercase">
+          <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-cyan-400/30 bg-white/5 px-3.5 py-1.5 text-[10px] font-bold tracking-widest text-[#00D4FF] uppercase sm:text-[11px]">
             <Radio
               className={`h-3.5 w-3.5 ${
                 socketConnected ? "text-emerald-400" : "text-amber-400"
               }`}
             />
-            Concept Eye Wear • Live Inventory
+            Computerized Eye Testing • Qualified Opticians
           </div>
 
-          <h1 className="font-serif-display text-3xl leading-[1.1] font-semibold tracking-tight sm:text-5xl lg:text-[3.4rem]">
-            Precision Optics.{" "}
+          <h1 className="font-serif-display text-3xl leading-[1.08] font-semibold tracking-tight sm:text-5xl lg:text-[3.35rem]">
+            Tailored Vision.{" "}
             <span className="bg-gradient-to-r from-[#00D4FF] via-[#3B82F6] to-[#A855F7] bg-clip-text text-transparent">
-              Signature Style.
+              Engineered Clarity.
             </span>
           </h1>
 
-          <p className="max-w-lg text-sm leading-relaxed text-stone-300 sm:text-base">
-            Computerized eye testing by qualified opticians, paired with
-            titanium &amp; Italian acetate frames—priced transparently in{" "}
+          <p className="max-w-lg text-sm leading-relaxed text-slate-300 sm:text-base">
+            From digital autorefractor diagnostics to hand-finished beta-titanium
+            frames and custom Zeiss-grade lenses—every pair is calibrated in{" "}
             <strong className="text-white">
               {storeSettings?.currencyCode || "PKR"} ({currencySymbol})
             </strong>
             .
           </p>
 
-          <div className="flex flex-wrap gap-3 pt-1">
+          <div className="flex flex-wrap items-center gap-3 pt-1">
             <button
               type="button"
               onClick={() => onJumpTo("OPTICAL", "eyeglasses")}
-              className="flex h-12 items-center gap-2 rounded-full bg-gradient-to-r from-[#00D4FF] via-[#3B82F6] to-[#A855F7] px-7 text-xs font-bold tracking-widest text-white uppercase shadow-lg shadow-cyan-500/20 transition hover:opacity-95"
+              className="flex h-12 items-center gap-2 rounded-full bg-gradient-to-r from-[#00D4FF] via-[#3B82F6] to-[#A855F7] px-7 text-xs font-bold tracking-widest text-white uppercase shadow-lg shadow-cyan-500/25 transition hover:opacity-95"
             >
               Shop Eyeglasses
               <ArrowRight className="h-4 w-4" />
@@ -142,51 +174,72 @@ export default function Hero({ onJumpTo }) {
               className="flex h-12 items-center gap-2 rounded-full border border-white/20 bg-white/5 px-6 text-xs font-bold tracking-widest text-white uppercase transition hover:border-[#00D4FF] hover:bg-white/10"
             >
               <Sun className="h-4 w-4 text-[#00D4FF]" />
-              Sun Glasses
+              Sunglasses
             </button>
+
+            <Link
+              to="/track-order"
+              className="px-2 py-2 text-xs font-bold tracking-wider text-slate-300 underline decoration-cyan-400/50 underline-offset-4 transition hover:text-[#00D4FF]"
+            >
+              Track Order
+            </Link>
           </div>
 
-          {/* STORE METRICS */}
-          <div className="grid grid-cols-3 gap-4 border-t border-white/10 pt-5">
-            <div>
-              <p className="font-mono-num text-xl font-bold text-white sm:text-2xl">
-                11g
+          {/* Optical Studio Credentials */}
+          <div className="grid grid-cols-3 gap-3 border-t border-white/10 pt-5 sm:gap-5">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+              <Eye className="mb-1.5 h-4 w-4 text-[#00D4FF]" />
+              <p className="font-mono-num text-base font-bold text-white sm:text-lg">
+                Digital Rx
               </p>
-              <p className="text-[10px] text-stone-400 sm:text-[11px]">
-                Featherlight Titanium
-              </p>
-            </div>
-            <div>
-              <p className="font-mono-num text-xl font-bold text-[#00D4FF] sm:text-2xl">
-                100%
-              </p>
-              <p className="text-[10px] text-stone-400 sm:text-[11px]">
-                UV400 &amp; BlueCut Lab
+              <p className="text-[10px] text-slate-400">
+                Computerized Exam
               </p>
             </div>
-            <div>
-              <p className="font-mono-num text-xl font-bold text-[#C084FC] sm:text-2xl">
-                24h
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+              <ShieldCheck className="mb-1.5 h-4 w-4 text-[#3B82F6]" />
+              <p className="font-mono-num text-base font-bold text-white sm:text-lg">
+                100% UV
               </p>
-              <p className="text-[10px] text-stone-400 sm:text-[11px]">
-                Express Lens Fit
+              <p className="text-[10px] text-slate-400">
+                BlueCut &amp; AR+ Lab
+              </p>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+              <Layers className="mb-1.5 h-4 w-4 text-[#A855F7]" />
+              <p className="font-mono-num text-base font-bold text-white sm:text-lg">
+                24 Hours
+              </p>
+              <p className="text-[10px] text-slate-400">
+                Express Frame Fit
               </p>
             </div>
           </div>
         </div>
 
-        {/* RIGHT SIDE: CLEAN INTERACTIVE CAROUSEL */}
+        {/* RIGHT COLUMN — Interactive Optical Studio & Lens Coating Lab */}
         <div className="lg:col-span-7">
-          <div className="relative overflow-hidden rounded-3xl border border-white/15 bg-stone-950 shadow-2xl">
+          <div className="overflow-hidden rounded-3xl border border-white/15 bg-[#0D1017] shadow-2xl">
+            {/* Showcase Visual + Live Lens Coating Overlay */}
             <div className="relative aspect-[16/10] w-full overflow-hidden sm:aspect-[16/9]">
               <img
-                src={current.image}
-                alt={current.title}
-                className="h-full w-full object-cover transition-opacity duration-500"
+                src={activeLook.image}
+                alt={activeLook.title}
+                className="h-full w-full object-cover transition-all duration-500"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#090B10] via-[#090B10]/35 to-transparent" />
+              {/* Interactive Lens Coating Filter Simulation */}
+              <div
+                className={`pointer-events-none absolute inset-0 transition-all duration-500 ${activeCoating.overlayClass}`}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0D1017] via-[#0D1017]/30 to-transparent" />
 
-              {/* Google Reviews Badge */}
+              {/* Top-Left Live Optical Spec Pill */}
+              <div className="absolute top-3 left-3 z-20 hidden items-center gap-2 rounded-full border border-white/15 bg-[#07090F]/80 px-3.5 py-1.5 text-[10px] font-bold tracking-wider text-slate-200 backdrop-blur-md sm:inline-flex">
+                <Ruler className="h-3.5 w-3.5 text-[#00D4FF]" />
+                <span className="font-mono-num">{activeLook.specs}</span>
+              </div>
+
+              {/* Top-Right Google Reviews Badge */}
               <a
                 href={
                   storeSettings?.googleMapsUrl ||
@@ -195,7 +248,7 @@ export default function Hero({ onJumpTo }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Open Concept Eye Wear on Google Reviews and Maps"
-                className="absolute top-3 right-3 z-20 flex items-center gap-2 rounded-2xl border border-white/20 bg-white/95 px-3 py-1.5 text-stone-900 shadow-lg backdrop-blur-md transition hover:border-[#00D4FF] sm:top-4 sm:right-4 sm:px-3.5 sm:py-2"
+                className="absolute top-3 right-3 z-20 flex items-center gap-2 rounded-2xl border border-white/20 bg-white/95 px-2.5 py-1.5 text-stone-900 shadow-lg backdrop-blur-md transition hover:border-[#00D4FF] sm:top-4 sm:right-4 sm:px-3.5 sm:py-2"
               >
                 <GoogleIcon className="h-4 w-4 sm:h-5 sm:w-5" />
                 <div className="leading-tight">
@@ -225,71 +278,89 @@ export default function Hero({ onJumpTo }) {
                 </div>
               </a>
 
-              {/* Prev / Next Arrows */}
-              <button
-                type="button"
-                onClick={prevSlide}
-                aria-label="Previous slide"
-                className="absolute top-1/2 left-3 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur-md transition hover:border-[#00D4FF] hover:bg-black/75 sm:h-10 sm:w-10"
-              >
-                <ChevronLeft className="h-5 w-5" />
-              </button>
-              <button
-                type="button"
-                onClick={nextSlide}
-                aria-label="Next slide"
-                className="absolute top-1/2 right-3 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur-md transition hover:border-[#00D4FF] hover:bg-black/75 sm:h-10 sm:w-10"
-              >
-                <ChevronRight className="h-5 w-5" />
-              </button>
-
-              {/* Bottom Slide Overlay */}
-              <div className="absolute right-4 bottom-4 left-4 z-10 flex flex-wrap items-end justify-between gap-3 sm:right-6 sm:bottom-6 sm:left-6">
-                <div className="max-w-md">
-                  <span className="inline-block rounded-full bg-gradient-to-r from-[#00D4FF]/20 to-[#A855F7]/20 px-3 py-1 text-[10px] font-bold tracking-widest text-[#00D4FF] uppercase backdrop-blur-md">
-                    {current.tag}
+              {/* Bottom Overlay: Active Look & Direct Shop CTA */}
+              <div className="absolute right-4 bottom-4 left-4 z-10 flex flex-wrap items-end justify-between gap-3 sm:right-6 sm:bottom-5 sm:left-6">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#00D4FF]/20 to-[#A855F7]/20 px-3 py-1 text-[10px] font-bold tracking-widest text-[#00D4FF] uppercase backdrop-blur-md">
+                    <Sparkles className="h-3 w-3" />
+                    {activeLook.badge}
                   </span>
-                  <h2 className="font-serif-display mt-1.5 text-xl font-bold text-white sm:text-2xl">
-                    {current.title}
+                  <h2 className="font-serif-display mt-1 text-xl font-bold text-white sm:text-2xl">
+                    {activeLook.title}
                   </h2>
-                  <p className="mt-0.5 hidden text-xs text-stone-300 sm:block">
-                    {current.subtitle}
-                  </p>
                 </div>
 
                 <button
                   type="button"
                   onClick={() =>
-                    onJumpTo(current.domainType, current.categorySlug)
+                    onJumpTo(activeLook.domainType, activeLook.categorySlug)
                   }
                   className="flex h-10 items-center gap-1.5 rounded-full bg-white px-5 text-[11px] font-bold tracking-wider text-stone-950 uppercase shadow-lg transition hover:bg-[#00D4FF] hover:text-white"
                 >
-                  {current.cta}
+                  {activeLook.cta}
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
             </div>
 
-            {/* Carousel Dots Footer */}
-            <div className="flex items-center justify-between border-t border-white/10 bg-[#0D1017] px-4 py-3 sm:px-6">
-              <div className="flex items-center gap-2">
-                {CAROUSEL_SLIDES.map((s, idx) => (
+            {/* Interactive Controls Panel: Lens Coating Previewer + Look Switcher */}
+            <div className="space-y-4 border-t border-white/10 p-4 sm:p-5">
+              {/* Lens Coating Simulator */}
+              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="text-[10px] font-bold tracking-widest text-[#00D4FF] uppercase">
+                    Interactive Lens Lab Preview
+                  </p>
+                  <p className="text-xs text-slate-300">{activeCoating.desc}</p>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {LENS_COATINGS.map((coat, idx) => (
+                    <button
+                      key={coat.id}
+                      type="button"
+                      onClick={() => setCoatingIdx(idx)}
+                      className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-bold transition ${
+                        idx === coatingIdx
+                          ? "border-[#00D4FF] bg-[#00D4FF]/15 text-white"
+                          : "border-white/10 bg-white/5 text-slate-400 hover:text-white"
+                      }`}
+                    >
+                      <span
+                        className={`h-2 w-2 rounded-full ${coat.dotClass}`}
+                      />
+                      {coat.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Frame Look Switcher */}
+              <div className="grid grid-cols-1 gap-2 border-t border-white/10 pt-3 sm:grid-cols-3">
+                {STUDIO_LOOKS.map((look, idx) => (
                   <button
-                    key={s.id}
+                    key={look.id}
                     type="button"
-                    aria-label={`Go to slide ${idx + 1}`}
-                    onClick={() => setActiveSlide(idx)}
-                    className={`h-2 rounded-full transition-all ${
-                      idx === activeSlide
-                        ? "w-8 bg-gradient-to-r from-[#00D4FF] to-[#A855F7]"
-                        : "w-2 bg-white/25 hover:bg-white/50"
+                    onClick={() => setLookIdx(idx)}
+                    className={`flex items-center gap-3 rounded-2xl border p-2.5 text-left transition ${
+                      idx === lookIdx
+                        ? "border-[#A855F7] bg-gradient-to-r from-[#00D4FF]/10 to-[#A855F7]/15 text-white"
+                        : "border-white/10 bg-white/[0.02] text-slate-400 hover:border-white/25 hover:text-white"
                     }`}
-                  />
+                  >
+                    <img
+                      src={look.image}
+                      alt={look.title}
+                      className="h-10 w-12 shrink-0 rounded-xl object-cover"
+                    />
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-bold">{look.title}</p>
+                      <p className="truncate text-[10px] text-slate-400">
+                        {look.badge}
+                      </p>
+                    </div>
+                  </button>
                 ))}
               </div>
-              <span className="font-mono-num text-[11px] font-semibold text-stone-400">
-                0{activeSlide + 1} / 0{CAROUSEL_SLIDES.length}
-              </span>
             </div>
           </div>
         </div>

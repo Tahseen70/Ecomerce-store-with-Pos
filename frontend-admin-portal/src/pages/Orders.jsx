@@ -165,7 +165,7 @@ export default function Orders() {
           <option value="CANCELLED">Cancelled</option>
         </select>
 
-        <div className="relative min-w-[220px] flex-1">
+        <div className="relative w-full flex-1 sm:min-w-[220px]">
           <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             type="text"

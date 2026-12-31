@@ -30,11 +30,11 @@ export default function CartDrawer() {
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-xs">
-      <div className="flex h-full w-full max-w-md flex-col bg-[#FAF8F5] shadow-2xl">
+      <div className="flex h-full w-full max-w-md flex-col bg-[#F8FAFC] shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-stone-200 bg-white px-6 py-4">
           <div className="flex items-center gap-2.5">
-            <ShoppingCart className="h-5 w-5 text-[#C5A059]" />
+            <ShoppingCart className="h-5 w-5 text-[#06B6D4]" />
             <h2 className="font-serif-display text-lg font-bold text-stone-900">
               Your Cart ({items.reduce((s, i) => s + i.quantity, 0)})
             </h2>
@@ -125,7 +125,7 @@ export default function CartDrawer() {
                         </p>
                       )}
                       {item.lensOptions?.usage && (
-                        <p className="mt-0.5 text-[11px] font-medium text-[#1B4332]">
+                        <p className="mt-0.5 text-[11px] font-medium text-[#3B82F6]">
                           {item.lensOptions.usage} • {item.lensOptions.lensIndex}
                         </p>
                       )}
@@ -201,7 +201,7 @@ export default function CartDrawer() {
                 dispatch(setCartDrawerOpen(false));
                 navigate("/checkout");
               }}
-              className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#141517] text-xs font-bold tracking-wider text-white uppercase shadow-lg transition hover:bg-stone-800"
+              className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#090B10] text-xs font-bold tracking-wider text-white uppercase shadow-lg transition hover:bg-stone-800"
             >
               Proceed to Checkout
               <ArrowRight className="h-4 w-4" />

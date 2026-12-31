@@ -47,7 +47,7 @@ export default function Checkout() {
       <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-16">
         <div className="rounded-3xl border border-emerald-200 bg-white p-6 text-center shadow-xl sm:rounded-[2rem] sm:p-10">
           <CheckCircle2 className="mx-auto h-14 w-14 text-emerald-700" />
-          <p className="mt-4 text-xs font-bold tracking-widest text-[#C5A059] uppercase">
+          <p className="mt-4 text-xs font-bold tracking-widest text-[#06B6D4] uppercase">
             Order Confirmed
           </p>
           <h1 className="font-serif-display mt-1 text-3xl font-bold text-stone-900">
@@ -158,11 +158,11 @@ export default function Checkout() {
               onClick={() => dispatch(setDeliveryMode("DELIVERY"))}
               className={`flex items-center gap-3 rounded-2xl border p-4 text-left ${
                 deliveryMode === "DELIVERY"
-                  ? "border-[#141517] bg-white shadow-md"
+                  ? "border-[#090B10] bg-white shadow-md"
                   : "border-stone-200 bg-white/60"
               }`}
             >
-              <Truck className="h-5 w-5 text-[#C5A059]" />
+              <Truck className="h-5 w-5 text-[#06B6D4]" />
               <div>
                 <p className="text-sm font-bold">Courier Delivery</p>
                 <p className="text-xs text-stone-500">Insured optical shipping</p>
@@ -173,11 +173,11 @@ export default function Checkout() {
               onClick={() => dispatch(setDeliveryMode("IN_STORE_PICKUP"))}
               className={`flex items-center gap-3 rounded-2xl border p-4 text-left ${
                 deliveryMode === "IN_STORE_PICKUP"
-                  ? "border-[#141517] bg-white shadow-md"
+                  ? "border-[#090B10] bg-white shadow-md"
                   : "border-stone-200 bg-white/60"
               }`}
             >
-              <Store className="h-5 w-5 text-[#1B4332]" />
+              <Store className="h-5 w-5 text-[#3B82F6]" />
               <div>
                 <p className="text-sm font-bold">In-Store Studio Pickup</p>
                 <p className="text-xs text-stone-500">
@@ -305,7 +305,7 @@ export default function Checkout() {
           <button
             type="submit"
             disabled={orderStatus === "SUBMITTING" || items.length === 0}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#1B4332] text-xs font-bold tracking-wider text-white uppercase shadow-lg hover:bg-emerald-900 disabled:opacity-50"
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#3B82F6] text-xs font-bold tracking-wider text-white uppercase shadow-lg hover:bg-emerald-900 disabled:opacity-50"
           >
             {orderStatus === "SUBMITTING" ? (
               "Confirming Order..."

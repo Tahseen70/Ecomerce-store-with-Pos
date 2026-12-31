@@ -632,7 +632,7 @@ export default function POSTerminal() {
           </div>
 
           {/* Payment Method Toggles */}
-          <div className="my-2.5 grid grid-cols-3 gap-2">
+          <div className="my-2.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
             {[
               { id: "CASH", label: "Cash", icon: Banknote },
               { id: "CARD", label: "Card", icon: CreditCard },

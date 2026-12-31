@@ -16,7 +16,7 @@ export default function FrameFilters() {
     <aside className="space-y-6 rounded-3xl border border-stone-200/80 bg-white p-5 shadow-sm sm:p-6 lg:sticky lg:top-24">
       <div className="flex items-center justify-between border-b border-stone-100 pb-4">
         <div className="flex items-center gap-2">
-          <SlidersHorizontal className="h-4 w-4 text-[#C5A059]" />
+          <SlidersHorizontal className="h-4 w-4 text-[#06B6D4]" />
           <h3 className="text-xs font-bold tracking-widest text-stone-900 uppercase">
             Refine Selection
           </h3>
@@ -48,8 +48,8 @@ export default function FrameFilters() {
                 }
                 className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
                   active
-                    ? "bg-[#141517] text-white"
-                    : "bg-stone-100 text-stone-700 hover:bg-stone-200"
+                    ? "bg-[#090B10] text-white"
+                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                 }`}
               >
                 {shape === "ALL" ? "All Shapes" : shape}
@@ -79,7 +79,7 @@ export default function FrameFilters() {
                   onChange={() =>
                     dispatch(setFilterCriteria({ material: mat }))
                   }
-                  className="accent-[#141517]"
+                  className="accent-[#06B6D4]"
                 />
                 <span>{mat === "ALL" ? "All Materials" : mat}</span>
               </label>
@@ -103,8 +103,8 @@ export default function FrameFilters() {
                 onClick={() => dispatch(setFilterCriteria({ rimType: rim }))}
                 className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
                   active
-                    ? "bg-[#1B4332] text-white"
-                    : "bg-stone-100 text-stone-700 hover:bg-stone-200"
+                    ? "bg-gradient-to-r from-[#00D4FF] to-[#3B82F6] text-white"
+                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                 }`}
               >
                 {rim === "ALL" ? "Any Rim" : rim}
@@ -135,7 +135,7 @@ export default function FrameFilters() {
               }),
             )
           }
-          className="w-full accent-[#C5A059]"
+          className="w-full accent-[#06B6D4]"
         />
       </div>
 
@@ -148,7 +148,7 @@ export default function FrameFilters() {
           onChange={(e) =>
             dispatch(setFilterCriteria({ inStockOnly: e.target.checked }))
           }
-          className="h-4 w-4 accent-[#1B4332]"
+          className="h-4 w-4 accent-[#3B82F6]"
         />
       </label>
     </aside>

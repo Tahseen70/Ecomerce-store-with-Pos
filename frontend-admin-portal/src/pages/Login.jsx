@@ -106,7 +106,7 @@ export default function Login() {
             <Sparkles className="h-3.5 w-3.5 text-amber-400" />
             Quick Demo Access
           </p>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             <button
               type="button"
               onClick={() => fillDemo("admin", "admin123")}

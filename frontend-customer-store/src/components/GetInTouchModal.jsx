@@ -25,10 +25,10 @@ export default function GetInTouchModal({ open, onClose, storeSettings }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-      <div className="animate-fade-up relative w-full max-w-lg overflow-hidden rounded-[2rem] border border-stone-200 bg-[#FAF8F5] shadow-2xl">
+      <div className="animate-fade-up relative w-full max-w-lg overflow-hidden rounded-[2rem] border border-stone-200 bg-[#F8FAFC] shadow-2xl">
         <div className="flex items-center justify-between border-b border-stone-200 bg-white px-6 py-4">
           <div>
-            <p className="text-[10px] font-bold tracking-widest text-[#C5A059] uppercase">
+            <p className="text-[10px] font-bold tracking-widest text-[#06B6D4] uppercase">
               Concept Eyewear Concierge
             </p>
             <h3 className="font-serif-display text-xl font-bold text-stone-900">
@@ -58,11 +58,11 @@ export default function GetInTouchModal({ open, onClose, storeSettings }) {
           <form onSubmit={handleSubmit} className="space-y-4 p-6">
             <div className="grid grid-cols-1 gap-3 rounded-2xl bg-white p-3.5 text-xs text-stone-600 shadow-xs sm:grid-cols-2">
               <div className="flex items-center gap-2">
-                <Phone className="h-4 w-4 text-[#C5A059]" />
+                <Phone className="h-4 w-4 text-[#06B6D4]" />
                 <span>{storeSettings?.storePhone || "+92 51 111 234 567"}</span>
               </div>
               <div className="flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-[#1B4332]" />
+                <MapPin className="h-4 w-4 text-[#3B82F6]" />
                 <span className="truncate">F-7 Markaz, Islamabad</span>
               </div>
             </div>
@@ -106,9 +106,9 @@ export default function GetInTouchModal({ open, onClose, storeSettings }) {
 
             <button
               type="submit"
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#141517] text-xs font-bold tracking-widest text-white uppercase transition hover:bg-[#1B4332]"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#090B10] text-xs font-bold tracking-widest text-white uppercase transition hover:bg-[#3B82F6]"
             >
-              <Send className="h-4 w-4 text-[#C5A059]" />
+              <Send className="h-4 w-4 text-[#06B6D4]" />
               Send Message
             </button>
           </form>

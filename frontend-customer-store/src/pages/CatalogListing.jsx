@@ -22,7 +22,7 @@ export default function CatalogListing() {
       {/* Top Bar */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 pb-5 sm:mb-8 sm:pb-6">
         <div>
-          <p className="text-xs font-bold tracking-widest text-[#C5A059] uppercase">
+          <p className="text-xs font-bold tracking-widest text-[#06B6D4] uppercase">
             Atelier Collection
           </p>
           <h1 className="font-serif-display text-2xl font-bold text-stone-900 sm:text-3xl">
@@ -71,7 +71,7 @@ export default function CatalogListing() {
             onClick={() => setMobileFiltersOpen((v) => !v)}
             className="flex h-11 items-center gap-2 rounded-full border border-stone-300 bg-white px-4 text-xs font-bold text-stone-800 lg:hidden"
           >
-            <SlidersHorizontal className="h-3.5 w-3.5 text-[#C5A059]" />
+            <SlidersHorizontal className="h-3.5 w-3.5 text-[#06B6D4]" />
             {mobileFiltersOpen ? "Hide Filters" : "Filters"}
           </button>
         </div>

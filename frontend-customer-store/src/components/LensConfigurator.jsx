@@ -121,11 +121,11 @@ export default function LensConfigurator({ product, selectedColor, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs">
-      <div className="flex h-full w-full max-w-xl flex-col bg-[#FAF8F5] shadow-2xl">
+      <div className="flex h-full w-full max-w-xl flex-col bg-[#F8FAFC] shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-stone-200 bg-white px-6 py-4">
           <div>
-            <p className="text-[11px] font-bold tracking-widest text-[#C5A059] uppercase">
+            <p className="text-[11px] font-bold tracking-widest text-[#06B6D4] uppercase">
               Step {step} of 3 • Bespoke Lens Lab
             </p>
             <h3 className="font-serif-display text-xl font-bold text-stone-900">
@@ -150,7 +150,7 @@ export default function LensConfigurator({ product, selectedColor, onClose }) {
               onClick={() => setStep(idx + 1)}
               className={`border-b-2 py-3 transition ${
                 step === idx + 1
-                  ? "border-[#141517] text-[#141517]"
+                  ? "border-[#090B10] text-[#090B10]"
                   : "border-transparent text-stone-400"
               }`}
             >
@@ -164,7 +164,7 @@ export default function LensConfigurator({ product, selectedColor, onClose }) {
           {step === 1 && (
             <div className="space-y-3">
               <h4 className="flex items-center gap-2 text-sm font-bold text-stone-900">
-                <Eye className="h-4 w-4 text-[#C5A059]" />
+                <Eye className="h-4 w-4 text-[#06B6D4]" />
                 Select Optical Usage
               </h4>
               {USAGES.map((u) => {
@@ -176,7 +176,7 @@ export default function LensConfigurator({ product, selectedColor, onClose }) {
                     onClick={() => setUsage(u.id)}
                     className={`flex w-full items-center justify-between rounded-2xl border p-4 text-left transition ${
                       active
-                        ? "border-[#141517] bg-white shadow-md"
+                        ? "border-[#090B10] bg-white shadow-md"
                         : "border-stone-200 bg-white/60 hover:border-stone-400"
                     }`}
                   >
@@ -184,7 +184,7 @@ export default function LensConfigurator({ product, selectedColor, onClose }) {
                       <p className="text-sm font-bold text-stone-900">{u.id}</p>
                       <p className="text-xs text-stone-500">{u.desc}</p>
                     </div>
-                    <span className="font-mono-num text-sm font-bold text-[#1B4332]">
+                    <span className="font-mono-num text-sm font-bold text-[#3B82F6]">
                       {u.addon === 0 ? "Included" : `+$${u.addon}`}
                     </span>
                   </button>
@@ -197,7 +197,7 @@ export default function LensConfigurator({ product, selectedColor, onClose }) {
             <div className="space-y-4">
               {usage === "Non-Prescription" ? (
                 <div className="rounded-2xl border border-stone-200 bg-white p-6 text-center">
-                  <Sparkles className="mx-auto mb-2 h-8 w-8 text-[#C5A059]" />
+                  <Sparkles className="mx-auto mb-2 h-8 w-8 text-[#06B6D4]" />
                   <p className="text-sm font-bold text-stone-900">
                     Plano Non-Prescription Lenses Selected
                   </p>
@@ -209,7 +209,7 @@ export default function LensConfigurator({ product, selectedColor, onClose }) {
               ) : (
                 <>
                   {savedPrescriptions.length > 0 && (
-                    <div className="rounded-2xl border border-[#C5A059]/40 bg-amber-50/50 p-3.5">
+                    <div className="rounded-2xl border border-[#06B6D4]/40 bg-amber-50/50 p-3.5">
                       <p className="mb-2 text-xs font-bold text-stone-800">
                         Load Saved Prescription Profile:
                       </p>
@@ -382,7 +382,7 @@ export default function LensConfigurator({ product, selectedColor, onClose }) {
                         onClick={() => setLensIndex(idx.id)}
                         className={`flex w-full items-center justify-between rounded-2xl border p-3.5 text-left ${
                           lensIndex === idx.id
-                            ? "border-[#141517] bg-white shadow-sm"
+                            ? "border-[#090B10] bg-white shadow-sm"
                             : "border-stone-200 bg-white/60"
                         }`}
                       >
@@ -392,7 +392,7 @@ export default function LensConfigurator({ product, selectedColor, onClose }) {
                           </p>
                           <p className="text-xs text-stone-500">{idx.desc}</p>
                         </div>
-                        <span className="font-mono-num text-xs font-bold text-[#1B4332]">
+                        <span className="font-mono-num text-xs font-bold text-[#3B82F6]">
                           {idx.addon === 0 ? "Included" : `+$${idx.addon}`}
                         </span>
                       </button>
@@ -403,7 +403,7 @@ export default function LensConfigurator({ product, selectedColor, onClose }) {
 
               <div>
                 <h4 className="mb-2.5 flex items-center gap-1.5 text-xs font-bold tracking-wider text-stone-500 uppercase">
-                  <Shield className="h-3.5 w-3.5 text-[#C5A059]" />
+                  <Shield className="h-3.5 w-3.5 text-[#06B6D4]" />
                   Protective Coatings
                 </h4>
                 <div className="space-y-2">
@@ -416,7 +416,7 @@ export default function LensConfigurator({ product, selectedColor, onClose }) {
                         onClick={() => toggleCoating(c.id)}
                         className={`flex w-full items-center justify-between rounded-2xl border p-3.5 text-left ${
                           active
-                            ? "border-[#1B4332] bg-emerald-50/40"
+                            ? "border-[#3B82F6] bg-emerald-50/40"
                             : "border-stone-200 bg-white"
                         }`}
                       >
@@ -424,7 +424,7 @@ export default function LensConfigurator({ product, selectedColor, onClose }) {
                           <span
                             className={`flex h-5 w-5 items-center justify-center rounded-md border ${
                               active
-                                ? "border-[#1B4332] bg-[#1B4332] text-white"
+                                ? "border-[#3B82F6] bg-[#3B82F6] text-white"
                                 : "border-stone-300"
                             }`}
                           >
@@ -474,7 +474,7 @@ export default function LensConfigurator({ product, selectedColor, onClose }) {
                   if (step === 2 && !validateRx()) return;
                   setStep(step + 1);
                 }}
-                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#141517] text-xs font-bold tracking-wider text-white uppercase hover:bg-stone-800"
+                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#090B10] text-xs font-bold tracking-wider text-white uppercase hover:bg-stone-800"
               >
                 Continue
                 <ArrowRight className="h-4 w-4" />
@@ -483,7 +483,7 @@ export default function LensConfigurator({ product, selectedColor, onClose }) {
               <button
                 type="button"
                 onClick={handleConfirm}
-                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#1B4332] text-xs font-bold tracking-wider text-white uppercase shadow-lg hover:bg-emerald-900"
+                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#3B82F6] text-xs font-bold tracking-wider text-white uppercase shadow-lg hover:bg-emerald-900"
               >
                 Add Configured Eyewear to Cart
               </button>

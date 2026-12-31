@@ -56,8 +56,8 @@ export default function ProductCard({ product, onConfigureLenses }) {
         {/* Top Badges */}
         <div className="absolute top-3 left-3 flex gap-1.5">
           {isOnSale && (
-            <span className="rounded-full bg-[#C5A059] px-3 py-1 text-[10px] font-bold tracking-wider text-white uppercase">
-              Atelier Offer
+            <span className="rounded-full bg-gradient-to-r from-[#00D4FF] to-[#A855F7] px-3 py-1 text-[10px] font-bold tracking-wider text-white uppercase">
+              Special Offer
             </span>
           )}
           <span
@@ -92,8 +92,8 @@ export default function ProductCard({ product, onConfigureLenses }) {
                   title={v.colorName}
                   className={`h-4 w-4 rounded-full border transition ${
                     idx === activeVariantIdx
-                      ? "scale-125 border-stone-900 ring-2 ring-[#C5A059]/40"
-                      : "border-stone-300"
+                      ? "scale-125 border-slate-900 ring-2 ring-[#00D4FF]/50"
+                      : "border-slate-300"
                   }`}
                   style={{ backgroundColor: v.colorHex }}
                 />
@@ -108,7 +108,7 @@ export default function ProductCard({ product, onConfigureLenses }) {
             {product.brand}
           </p>
           <Link to={`/product/${product._id}`}>
-            <h3 className="font-serif-display mt-0.5 text-lg font-bold text-stone-900 transition group-hover:text-[#C5A059]">
+            <h3 className="font-serif-display mt-0.5 text-lg font-bold text-slate-900 transition group-hover:text-[#06B6D4]">
               {product.name}
             </h3>
           </Link>
@@ -133,9 +133,9 @@ export default function ProductCard({ product, onConfigureLenses }) {
               onClick={() =>
                 onConfigureLenses(product, activeVariant?.colorName || "")
               }
-              className="flex items-center gap-1.5 rounded-full bg-[#141517] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#1B4332] disabled:opacity-40"
+              className="flex items-center gap-1.5 rounded-full bg-[#090B10] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#3B82F6] disabled:opacity-40"
             >
-              <Sparkles className="h-3.5 w-3.5 text-[#C5A059]" />
+              <Sparkles className="h-3.5 w-3.5 text-[#06B6D4]" />
               Select Lenses
             </button>
           ) : (

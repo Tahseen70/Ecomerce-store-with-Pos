@@ -188,7 +188,7 @@ export default function InventoryCatalog() {
       {/* Filters */}
       <div className="space-y-2.5 rounded-2xl border border-slate-800 bg-slate-900/60 p-3.5">
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative min-w-[220px] flex-1">
+          <div className="relative w-full flex-1 sm:min-w-[220px]">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
@@ -426,7 +426,7 @@ export default function InventoryCatalog() {
             <tbody className="divide-y divide-slate-800/70">
               {loading && products.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center text-slate-400">
+                  <td colSpan={7} className="py-10 text-center text-slate-400">
                     Loading inventory...
                   </td>
                 </tr>
