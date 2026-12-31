@@ -103,14 +103,15 @@ function Navbar({ onOpenContact }) {
 
         {/* Right Actions */}
         <div className="flex items-center gap-2 sm:gap-2.5">
-          <button
-            type="button"
-            onClick={onOpenContact}
-            className="hidden h-10 items-center gap-1.5 rounded-full border border-cyan-400/40 bg-cyan-500/10 px-4 text-xs font-bold text-cyan-200 transition hover:bg-[#00D4FF] hover:text-stone-950 sm:inline-flex"
+          <a
+            href="https://wa.me/923366332221?text=Hi%20Concept%20Eye%20Wear%2C%20I%20would%20like%20assistance%20with%20eyewear%20%26%20eye%20testing."
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden h-10 items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-4 text-xs font-bold text-emerald-300 transition hover:bg-emerald-500 hover:text-slate-950 sm:inline-flex"
           >
             <MessageCircle className="h-3.5 w-3.5" />
             Get in Touch
-          </button>
+          </a>
 
           <Link
             to="/account"
@@ -187,16 +188,16 @@ function Navbar({ onOpenContact }) {
             >
               Track Order
             </Link>
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onOpenContact();
-              }}
-              className="text-left text-[#C084FC]"
+            <a
+              href="https://wa.me/923366332221?text=Hi%20Concept%20Eye%20Wear%2C%20I%20would%20like%20assistance%20with%20eyewear%20%26%20eye%20testing."
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMobileOpen(false)}
+              className="inline-flex items-center gap-2 text-left text-emerald-400"
             >
-              Get in Touch
-            </button>
+              <MessageCircle className="h-3.5 w-3.5" />
+              Get in Touch (WhatsApp)
+            </a>
           </div>
         </div>
       )}
@@ -231,6 +232,16 @@ export default function App() {
         <Footer storeSettings={storeSettings} />
       </div>
       <CartDrawer />
+      <a
+        href="https://wa.me/923366332221?text=Hi%20Concept%20Eye%20Wear%2C%20I%20would%20like%20assistance%20with%20eyewear%20%26%20eye%20testing."
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Get in touch on WhatsApp"
+        className="fixed right-4 bottom-4 z-40 flex items-center gap-2 rounded-full bg-emerald-500 px-4 py-3 text-xs font-bold text-slate-950 shadow-xl shadow-emerald-500/30 transition hover:scale-105 hover:bg-emerald-400 sm:right-6 sm:bottom-6"
+      >
+        <MessageCircle className="h-4 w-4" />
+        <span className="hidden sm:inline">WhatsApp Optician</span>
+      </a>
       <GetInTouchModal
         open={contactOpen}
         onClose={() => setContactOpen(false)}

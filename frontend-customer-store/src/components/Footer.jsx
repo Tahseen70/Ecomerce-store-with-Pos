@@ -32,7 +32,7 @@ export default function Footer({ storeSettings }) {
     storeSettings?.storeAddress ||
     "F-7 Markaz, Jinnah Super, Islamabad, Pakistan";
   const phone = storeSettings?.storePhone || "+92 51 111 234 567";
-  const whatsapp = storeSettings?.whatsappNumber || "+92 339 9234 567";
+  const whatsapp = storeSettings?.whatsappNumber || "+92 336 6332221";
 
   return (
     <footer
@@ -71,9 +71,14 @@ export default function Footer({ storeSettings }) {
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="h-4 w-4 text-emerald-400" />
-                <span>
+                <a
+                  href="https://wa.me/923366332221"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-emerald-300"
+                >
                   WhatsApp: <strong className="text-white">{whatsapp}</strong>
-                </span>
+                </a>
               </li>
               <li className="flex items-center gap-2.5">
                 <Clock className="h-4 w-4 text-[#06B6D4]" />

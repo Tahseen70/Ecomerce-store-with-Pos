@@ -465,15 +465,36 @@ export default function Orders() {
                         </p>
                       )}
                       {item.prescriptionSnapshot && (
-                        <p className="font-mono-num mt-1 text-[11px] text-emerald-400">
-                          Rx: OD {item.prescriptionSnapshot.odSphere}/
-                          {item.prescriptionSnapshot.odCyl}×
-                          {item.prescriptionSnapshot.odAxis} | OS{" "}
-                          {item.prescriptionSnapshot.osSphere}/
-                          {item.prescriptionSnapshot.osCyl}×
-                          {item.prescriptionSnapshot.osAxis} | PD{" "}
-                          {item.prescriptionSnapshot.pd}mm
-                        </p>
+                        <div className="mt-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-2.5 text-[11px]">
+                          <p className="font-bold text-emerald-300">
+                            {item.prescriptionSnapshot.visionType || "Prescription"} • PD{" "}
+                            {item.prescriptionSnapshot.pd}mm
+                            {item.prescriptionSnapshot.addPower
+                              ? ` • ADD +${item.prescriptionSnapshot.addPower}`
+                              : ""}
+                          </p>
+                          <p className="font-mono-num mt-1 text-slate-200">
+                            Right (OD):{" "}
+                            {item.prescriptionSnapshot.odSphere >= 0
+                              ? `+${item.prescriptionSnapshot.odSphere}`
+                              : item.prescriptionSnapshot.odSphere}{" "}
+                            / CYL {item.prescriptionSnapshot.odCyl} ×{" "}
+                            {item.prescriptionSnapshot.odAxis}°
+                          </p>
+                          <p className="font-mono-num text-slate-200">
+                            Left (OS):{" "}
+                            {item.prescriptionSnapshot.osSphere >= 0
+                              ? `+${item.prescriptionSnapshot.osSphere}`
+                              : item.prescriptionSnapshot.osSphere}{" "}
+                            / CYL {item.prescriptionSnapshot.osCyl} ×{" "}
+                            {item.prescriptionSnapshot.osAxis}°
+                          </p>
+                          {item.prescriptionSnapshot.rxNote && (
+                            <p className="mt-1 text-amber-300">
+                              Note: {item.prescriptionSnapshot.rxNote}
+                            </p>
+                          )}
+                        </div>
                       )}
                     </div>
                     <span className="font-mono-num font-bold text-white">
