@@ -117,7 +117,7 @@ export default function Home() {
       </div>
 
       {/* 3. BENTO CATEGORY SHOWCASE */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6">
+      <section id="catalog-preview" className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="bg-gradient-to-r from-[#00D4FF] to-[#A855F7] bg-clip-text text-xs font-bold tracking-widest text-transparent uppercase">

@@ -1,18 +1,30 @@
-import React from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
-  ArrowUpRight,
-  Eye,
+  ChevronDown,
   ExternalLink,
+  Glasses,
+  Headphones,
   MessageCircle,
-  Radio,
   ShieldCheck,
-  Sparkles,
   Star,
-  Sun,
+  Truck,
 } from "lucide-react";
+
+const heroAssetModules = import.meta.glob(
+  "../assets/hero/*.{gif,GIF,webp,WEBP,png,PNG,jpg,JPG,jpeg,JPEG}",
+  { eager: true, import: "default" },
+);
+
+const formatTitle = (filePath) => {
+  const fileName = filePath.split("/").pop() || "Frame";
+  return fileName
+    .replace(/\.[^/.]+$/, "")
+    .replace(/[-_]+/g, " ")
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+};
 
 function GoogleIcon({ className = "h-4 w-4" }) {
   return (
@@ -38,216 +50,313 @@ function GoogleIcon({ className = "h-4 w-4" }) {
 }
 
 export default function Hero({ onJumpTo }) {
-  const { socketConnected, storeSettings } = useSelector(
-    (state) => state.catalog,
-  );
-  const currencySymbol = storeSettings?.currencySymbol || "Rs.";
+  const { storeSettings } = useSelector((state) => state.catalog);
+
+  const assets = useMemo(() => {
+    return Object.entries(heroAssetModules)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([path, src]) => ({
+        id: path,
+        src,
+        title: formatTitle(path),
+      }));
+  }, []);
+
+  const [activeIdx, setActiveIdx] = useState(0);
+
+  useEffect(() => {
+    if (assets.length <= 1) return undefined;
+    const timer = setInterval(() => {
+      setActiveIdx((prev) => (prev + 1) % assets.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [assets.length]);
+
+  const count = Math.max(assets.length, 1);
+  const activeAsset = assets[activeIdx % count];
+  const satellites = [
+    assets[(activeIdx + 1) % count],
+    assets[(activeIdx + 2) % count],
+    assets[(activeIdx + 3) % count],
+    assets[(activeIdx + 4) % count],
+  ].filter(Boolean);
 
   return (
-    <section className="relative overflow-hidden bg-[#07090F] text-white">
-      {/* Subtle Logo-Matched Ambient Glows */}
-      <div className="pointer-events-none absolute -top-44 left-1/4 h-[460px] w-[460px] rounded-full bg-[#00D4FF]/14 blur-[140px]" />
-      <div className="pointer-events-none absolute right-0 bottom-[-20%] h-[420px] w-[420px] rounded-full bg-[#A855F7]/18 blur-[140px]" />
+    <section className="relative isolate overflow-hidden bg-[#07090F] text-white">
+      <style>{`
+        @keyframes heroFloatSlow {
+          0%, 100% { transform: translateY(0px) rotate(0deg); }
+          50% { transform: translateY(-12px) rotate(1deg); }
+        }
+        @keyframes heroDriftA {
+          0%, 100% { transform: translate(0px, 0px) rotate(-6deg); }
+          50% { transform: translate(10px, -14px) rotate(-2deg); }
+        }
+        @keyframes heroDriftB {
+          0%, 100% { transform: translate(0px, 0px) rotate(5deg); }
+          50% { transform: translate(-12px, 10px) rotate(8deg); }
+        }
+        @keyframes heroDriftC {
+          0%, 100% { transform: translate(0px, 0px) rotate(-3deg); }
+          50% { transform: translate(8px, 12px) rotate(2deg); }
+        }
+        .hero-center-float {
+          animation: heroFloatSlow 5.5s ease-in-out infinite;
+        }
+        .hero-sat-a { animation: heroDriftA 7s ease-in-out infinite; }
+        .hero-sat-b { animation: heroDriftB 8.2s ease-in-out infinite; }
+        .hero-sat-c { animation: heroDriftC 6.8s ease-in-out infinite; }
+      `}</style>
 
-      <div className="relative mx-auto max-w-7xl px-4 pt-8 pb-12 sm:px-6 sm:pt-12 sm:pb-16">
-        {/* 1. EDITORIAL TOP STATEMENT */}
-        <div className="mb-8 flex flex-col justify-between gap-6 lg:mb-10 lg:flex-row lg:items-end">
-          <div className="max-w-3xl space-y-4">
-            <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-cyan-400/25 bg-white/[0.04] px-3.5 py-1.5 text-[10px] font-bold tracking-widest text-[#00D4FF] uppercase sm:text-[11px]">
-              <Radio
-                className={`h-3.5 w-3.5 ${
-                  socketConnected ? "text-emerald-400" : "text-amber-400"
-                }`}
-              />
-              Computerized Eye Testing • Qualified Opticians
-            </div>
+      {/* Deep Obsidian Studio Ambient Glows matching Logo */}
+      <div className="pointer-events-none absolute -top-40 right-[-5%] h-[520px] w-[520px] rounded-full bg-[#00D4FF]/15 blur-[140px]" />
+      <div className="pointer-events-none absolute bottom-[-20%] right-[18%] h-[420px] w-[420px] rounded-full bg-[#A855F7]/20 blur-[140px]" />
+      <div className="pointer-events-none absolute top-1/3 -left-28 h-[320px] w-[320px] rounded-full bg-[#3B82F6]/10 blur-[120px]" />
 
-            <h1 className="font-serif-display text-4xl leading-[1.04] font-semibold tracking-tight sm:text-5xl lg:text-6xl">
-              Precision Optics.{" "}
-              <span className="bg-gradient-to-r from-[#00D4FF] via-[#3B82F6] to-[#A855F7] bg-clip-text text-transparent">
-                Crafted Around Your Vision.
-              </span>
-            </h1>
+      {/* Sculptural Glowing Glass Ribbon / Arc SVG */}
+      <svg
+        viewBox="0 0 1440 760"
+        fill="none"
+        preserveAspectRatio="xMidYMid slice"
+        className="pointer-events-none absolute inset-0 h-full w-full opacity-75"
+      >
+        <defs>
+          <linearGradient id="ceArcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#00D4FF" stopOpacity="0.6" />
+            <stop offset="50%" stopColor="#3B82F6" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="#A855F7" stopOpacity="0.65" />
+          </linearGradient>
+          <linearGradient id="ceRibbonFill" x1="20%" y1="0%" x2="90%" y2="100%">
+            <stop offset="0%" stopColor="#00D4FF" stopOpacity="0.08" />
+            <stop offset="55%" stopColor="#3B82F6" stopOpacity="0.04" />
+            <stop offset="100%" stopColor="#A855F7" stopOpacity="0.12" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M1120 -60 C820 120, 620 420, 1280 580 C1520 630, 880 780, 420 600 C240 530, 480 280, 980 210"
+          stroke="url(#ceArcGrad)"
+          strokeWidth="2.2"
+          fill="url(#ceRibbonFill)"
+        />
+        <ellipse
+          cx="980"
+          cy="430"
+          rx="420"
+          ry="165"
+          transform="rotate(-14 980 430)"
+          stroke="url(#ceArcGrad)"
+          strokeWidth="1.4"
+          strokeOpacity="0.55"
+        />
+      </svg>
+
+      {/* Main Content Grid */}
+      <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-4 pt-10 pb-14 sm:px-6 sm:pt-14 sm:pb-16 lg:min-h-[640px] lg:grid-cols-12 lg:gap-4 lg:py-14">
+        {/* LEFT COLUMN — Editorial Copy & CTAs */}
+        <div className="relative z-20 space-y-6 lg:col-span-6">
+          <div className="flex items-center gap-3">
+            <span className="h-px w-8 bg-gradient-to-r from-[#00D4FF] to-[#A855F7]" />
+            <span className="text-[11px] font-bold tracking-[0.26em] text-slate-300 uppercase">
+              Premium Eyewear &amp; Lenses
+            </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <h1 className="font-serif-display text-4xl leading-[1.06] font-semibold tracking-tight text-white sm:text-6xl lg:text-[4rem]">
+            See the World
+            <span className="block bg-gradient-to-r from-[#00D4FF] via-[#3B82F6] to-[#A855F7] bg-clip-text italic text-transparent">
+              Differently.
+            </span>
+          </h1>
+
+          <p className="max-w-md text-sm leading-relaxed text-slate-300 sm:text-base">
+            Stylish frames. Crystal clear vision.
+            <br />
+            Computerized eye testing &amp; custom lenses, all in one place.
+          </p>
+
+          <div className="flex flex-wrap items-center gap-3 pt-1">
             <button
               type="button"
               onClick={() => onJumpTo("OPTICAL", "eyeglasses")}
-              className="flex h-11 items-center gap-2 rounded-full bg-gradient-to-r from-[#00D4FF] via-[#3B82F6] to-[#A855F7] px-6 text-xs font-bold tracking-wider text-white uppercase shadow-lg shadow-cyan-500/20 transition hover:opacity-95"
+              className="flex h-12 items-center gap-2.5 rounded-full bg-gradient-to-r from-[#00D4FF] via-[#3B82F6] to-[#A855F7] px-7 text-xs font-bold tracking-wider text-white uppercase shadow-lg shadow-cyan-500/25 transition hover:opacity-95"
             >
-              Shop Eyeglasses
+              Explore Collection
               <ArrowRight className="h-4 w-4" />
             </button>
-            <button
-              type="button"
-              onClick={() => onJumpTo("OPTICAL", "sunglasses")}
-              className="flex h-11 items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 text-xs font-bold tracking-wider text-white uppercase transition hover:border-[#00D4FF]"
+
+            <a
+              href="https://wa.me/923366332221?text=Hi%20Concept%20Eye%20Wear%2C%20I%20would%20like%20to%20book%20an%20eye%20test%20or%20ask%20about%20frames."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex h-12 items-center gap-2 rounded-full border border-white/20 bg-white/5 px-6 text-xs font-bold tracking-wider text-white uppercase backdrop-blur-md transition hover:border-[#00D4FF] hover:bg-white/10"
             >
-              <Sun className="h-4 w-4 text-[#00D4FF]" />
-              Sunglasses
-            </button>
+              <MessageCircle className="h-4 w-4 text-emerald-400" />
+              WhatsApp Optician
+            </a>
+
             <Link
               to="/track-order"
-              className="flex h-11 items-center rounded-full border border-white/15 px-5 text-xs font-bold tracking-wider text-slate-300 uppercase transition hover:border-white/40 hover:text-white"
+              className="px-2 py-2 text-xs font-bold tracking-wider text-slate-300 underline decoration-[#00D4FF]/50 underline-offset-4 transition hover:text-[#00D4FF]"
             >
               Track Order
             </Link>
           </div>
+
+          {/* Bottom Trust Strip matching Reference */}
+          <div className="grid grid-cols-2 gap-3 border-t border-white/10 pt-6 sm:grid-cols-4 sm:gap-4">
+            <div className="flex items-center gap-2 text-xs text-slate-300">
+              <Glasses className="h-4 w-4 shrink-0 text-[#00D4FF]" />
+              <span>1000+ Styles</span>
+            </div>
+            <div className="flex items-center gap-2 text-xs text-slate-300 sm:border-l sm:border-white/10 sm:pl-3">
+              <ShieldCheck className="h-4 w-4 shrink-0 text-[#3B82F6]" />
+              <span>UV Protection</span>
+            </div>
+            <div className="flex items-center gap-2 text-xs text-slate-300 sm:border-l sm:border-white/10 sm:pl-3">
+              <Truck className="h-4 w-4 shrink-0 text-[#A855F7]" />
+              <span>Fast Delivery</span>
+            </div>
+            <div className="flex items-center gap-2 text-xs text-slate-300 sm:border-l sm:border-white/10 sm:pl-3">
+              <Headphones className="h-4 w-4 shrink-0 text-emerald-400" />
+              <span>24/7 Support</span>
+            </div>
+          </div>
         </div>
 
-        {/* 2. ASYMMETRIC EDITORIAL BENTO GRID */}
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-5">
-          {/* MAIN FEATURE BENTO CARD (7 Cols) */}
-          <div className="group relative overflow-hidden rounded-3xl border border-white/15 bg-[#0D1017] lg:col-span-7">
-            <div className="relative h-[340px] w-full sm:h-[420px]">
-              <img
-                src="https://images.unsplash.com/photo-1574258495973-f010dfbb5371?auto=format&fit=crop&w=1400&q=85"
-                alt="Concept Eye Wear Flagship Collection"
-                className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#07090F] via-[#07090F]/45 to-transparent" />
-
-              {/* Top-left Optical Spec Tag */}
-              <div className="absolute top-4 left-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#07090F]/75 px-3.5 py-1.5 text-[10px] font-bold tracking-widest text-slate-200 uppercase backdrop-blur-md">
-                <Sparkles className="h-3.5 w-3.5 text-[#00D4FF]" />
-                Custom Prescription Ready • Far, Near &amp; Bifocal
-              </div>
-
-              {/* Bottom Content inside Main Bento */}
-              <div className="absolute right-5 bottom-5 left-5 space-y-4 sm:right-7 sm:bottom-7 sm:left-7">
-                <div>
-                  <h2 className="font-serif-display text-2xl font-bold text-white sm:text-3xl">
-                    Configure Any Frame With Your Exact Eye Number
-                  </h2>
-                  <p className="mt-1 max-w-xl text-xs text-slate-300 sm:text-sm">
-                    Select Far Vision, Near Reading, or Progressive lenses—enter
-                    your Minus/Plus power for Left &amp; Right eyes at checkout.
-                  </p>
-                </div>
-
-                {/* Quick Vision Shortcuts */}
-                <div className="flex flex-wrap gap-2">
-                  {[
-                    { label: "Far / Distance Frames", slug: "eyeglasses" },
-                    { label: "Reading & Near", slug: "eyeglasses" },
-                    { label: "Polarized Sun", slug: "sunglasses" },
-                    { label: "Contact Lenses", slug: "contact-lenses" },
-                  ].map((pill) => (
-                    <button
-                      key={pill.label}
-                      type="button"
-                      onClick={() => onJumpTo("OPTICAL", pill.slug)}
-                      className="rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[11px] font-bold text-white backdrop-blur-md transition hover:border-[#00D4FF] hover:bg-[#00D4FF] hover:text-slate-950"
-                    >
-                      {pill.label} →
-                    </button>
+        {/* RIGHT COLUMN — Dynamic Floating & Cycling Eyewear Stage */}
+        <div className="relative z-10 flex h-[320px] items-center justify-center sm:h-[420px] lg:col-span-6 lg:h-[520px]">
+          {/* Google Reviews Compact Pill */}
+          <a
+            href={
+              storeSettings?.googleMapsUrl ||
+              "https://share.google/aN9InOIrQag2I2APf"
+            }
+            target="_blank"
+            rel="noopener noreferrer"
+            className="absolute top-0 right-0 z-30 flex items-center gap-2 rounded-2xl border border-white/20 bg-white/95 px-3 py-1.5 text-slate-900 shadow-xl backdrop-blur-md transition hover:border-[#00D4FF]"
+          >
+            <GoogleIcon className="h-4 w-4" />
+            <div className="leading-tight">
+              <div className="flex items-center gap-1">
+                {storeSettings?.googleRating && (
+                  <span className="font-mono-num text-xs font-extrabold">
+                    {storeSettings.googleRating}
+                  </span>
+                )}
+                <div className="flex gap-0.5">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <Star
+                      key={n}
+                      className="h-3 w-3 fill-[#FBBC05] text-[#FBBC05]"
+                    />
                   ))}
                 </div>
               </div>
+              <p className="flex items-center gap-1 text-[10px] font-bold text-slate-600">
+                <span>
+                  {storeSettings?.googleReviewCount
+                    ? `${storeSettings.googleReviewCount} Reviews`
+                    : "Google Reviews"}
+                </span>
+                <ExternalLink className="h-2.5 w-2.5 text-slate-400" />
+              </p>
             </div>
-          </div>
+          </a>
 
-          {/* RIGHT STACKED BENTO (5 Cols) */}
-          <div className="flex flex-col justify-between gap-4 lg:col-span-5 lg:gap-5">
-            {/* Top Right Card: WhatsApp Optician & Computerized Eye Testing */}
-            <div className="flex flex-1 flex-col justify-between rounded-3xl border border-white/15 bg-gradient-to-br from-[#0F172A] via-[#0D1017] to-[#1E1B4B]/60 p-6">
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-[#00D4FF]/15 px-3 py-1 text-[10px] font-bold tracking-widest text-[#00D4FF] uppercase">
-                    Direct Optician Desk
-                  </span>
-                  <Eye className="h-5 w-5 text-[#A855F7]" />
-                </div>
-                <h3 className="font-serif-display mt-3 text-xl font-bold text-white sm:text-2xl">
-                  Need Help Reading Your Prescription?
-                </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
-                  Send a photo of your eye test slip to our qualified
-                  opticians on WhatsApp for instant frame &amp; lens guidance.
-                </p>
-              </div>
+          {/* Satellite Floating Glasses (Background Depth) */}
+          {satellites[0] && (
+            <button
+              type="button"
+              onClick={() => setActiveIdx((activeIdx + 1) % count)}
+              title={satellites[0].title}
+              className="hero-sat-a absolute top-4 left-2 z-10 w-28 opacity-65 transition hover:opacity-100 sm:top-6 sm:left-6 sm:w-36"
+            >
+              <img
+                src={satellites[0].src}
+                alt={satellites[0].title}
+                className="h-auto w-full object-contain drop-shadow-[0_14px_20px_rgba(0,0,0,0.65)]"
+              />
+            </button>
+          )}
 
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
-                <div>
-                  <p className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-                    WhatsApp Helpline
-                  </p>
-                  <p className="font-mono-num text-sm font-bold text-white">
-                    0336-6332221
-                  </p>
-                </div>
-                <a
-                  href="https://wa.me/923366332221?text=Hi%20Concept%20Eye%20Wear%2C%20I%20need%20help%20with%20my%20eyewear%20prescription."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-10 items-center gap-2 rounded-full bg-emerald-500 px-4 text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400"
-                >
-                  <MessageCircle className="h-4 w-4" />
-                  Chat on WhatsApp
-                </a>
-              </div>
+          {satellites[1] && (
+            <button
+              type="button"
+              onClick={() => setActiveIdx((activeIdx + 2) % count)}
+              title={satellites[1].title}
+              className="hero-sat-b absolute top-14 right-2 z-10 hidden w-28 opacity-60 transition hover:opacity-100 sm:block sm:w-36"
+            >
+              <img
+                src={satellites[1].src}
+                alt={satellites[1].title}
+                className="h-auto w-full object-contain drop-shadow-[0_14px_20px_rgba(0,0,0,0.65)]"
+              />
+            </button>
+          )}
+
+          {satellites[2] && (
+            <button
+              type="button"
+              onClick={() => setActiveIdx((activeIdx + 3) % count)}
+              title={satellites[2].title}
+              className="hero-sat-c absolute bottom-6 left-4 z-20 w-28 opacity-75 transition hover:opacity-100 sm:bottom-8 sm:left-10 sm:w-40"
+            >
+              <img
+                src={satellites[2].src}
+                alt={satellites[2].title}
+                className="h-auto w-full object-contain drop-shadow-[0_18px_24px_rgba(0,0,0,0.75)]"
+              />
+            </button>
+          )}
+
+          {satellites[3] && (
+            <button
+              type="button"
+              onClick={() => setActiveIdx((activeIdx + 4) % count)}
+              title={satellites[3].title}
+              className="hero-sat-a absolute right-2 bottom-8 z-10 w-28 opacity-65 transition hover:opacity-100 sm:right-4 sm:bottom-10 sm:w-36"
+            >
+              <img
+                src={satellites[3].src}
+                alt={satellites[3].title}
+                className="h-auto w-full object-contain drop-shadow-[0_14px_20px_rgba(0,0,0,0.65)]"
+              />
+            </button>
+          )}
+
+          {/* Centerpiece Highlighted Glasses */}
+          {activeAsset && (
+            <div className="hero-center-float relative z-20 flex w-[76%] max-w-[440px] flex-col items-center">
+              <div className="pointer-events-none absolute inset-6 rounded-full bg-gradient-to-r from-[#00D4FF]/20 to-[#A855F7]/20 blur-3xl" />
+              <img
+                key={activeAsset.id}
+                src={activeAsset.src}
+                alt={activeAsset.title}
+                className="relative h-auto w-full object-contain drop-shadow-[0_32px_36px_rgba(0,0,0,0.85)] transition-all duration-500"
+              />
+              <span className="mt-2 rounded-full border border-white/15 bg-[#07090F]/80 px-4 py-1 text-[10px] font-bold tracking-[0.22em] text-[#00D4FF] uppercase backdrop-blur-md">
+                {activeAsset.title}
+              </span>
             </div>
+          )}
+        </div>
+      </div>
 
-            {/* Bottom Right Split: Google Reviews + Optical Guarantee */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-5">
-              <a
-                href={
-                  storeSettings?.googleMapsUrl ||
-                  "https://share.google/aN9InOIrQag2I2APf"
-                }
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex flex-col justify-between rounded-3xl border border-white/20 bg-white p-5 text-slate-900 shadow-xl transition hover:-translate-y-0.5"
-              >
-                <div className="flex items-center justify-between">
-                  <GoogleIcon className="h-6 w-6" />
-                  <ExternalLink className="h-4 w-4 text-slate-400 transition group-hover:text-[#3B82F6]" />
-                </div>
-                <div className="mt-4">
-                  <div className="flex items-center gap-1.5">
-                    {storeSettings?.googleRating && (
-                      <span className="font-mono-num text-lg font-extrabold text-slate-900">
-                        {storeSettings.googleRating}
-                      </span>
-                    )}
-                    <div className="flex gap-0.5">
-                      {[1, 2, 3, 4, 5].map((n) => (
-                        <Star
-                          key={n}
-                          className="h-3.5 w-3.5 fill-[#FBBC05] text-[#FBBC05]"
-                        />
-                      ))}
-                    </div>
-                  </div>
-                  <p className="mt-1 text-xs font-bold text-slate-600">
-                    {storeSettings?.googleReviewCount
-                      ? `${storeSettings.googleReviewCount} Google Reviews`
-                      : "Verified Google Reviews"}
-                  </p>
-                </div>
-              </a>
-
-              <button
-                type="button"
-                onClick={() => onJumpTo("OPTICAL", "ALL")}
-                className="group flex flex-col justify-between rounded-3xl border border-cyan-400/30 bg-gradient-to-br from-[#00D4FF]/15 via-[#3B82F6]/15 to-[#A855F7]/20 p-5 text-left transition hover:border-[#00D4FF]"
-              >
-                <div className="flex items-center justify-between">
-                  <ShieldCheck className="h-6 w-6 text-[#00D4FF]" />
-                  <ArrowUpRight className="h-4 w-4 text-slate-300 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
-                </div>
-                <div className="mt-4">
-                  <p className="font-mono-num text-lg font-extrabold text-white">
-                    {currencySymbol} Transparent
-                  </p>
-                  <p className="mt-0.5 text-xs text-slate-300">
-                    100% UV400 &amp; BlueCut Lab Pricing
-                  </p>
-                </div>
-              </button>
-            </div>
-          </div>
+      {/* Bottom Scroll Cue & Tagline matching Reference */}
+      <div className="relative mx-auto flex max-w-7xl items-center justify-between px-4 pb-6 sm:px-6">
+        <div className="hidden w-40 sm:block" />
+        <a
+          href="#catalog-preview"
+          aria-label="Scroll to collections"
+          className="mx-auto flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-white/5 text-slate-300 transition hover:border-[#00D4FF] hover:text-white"
+        >
+          <ChevronDown className="h-4 w-4" />
+        </a>
+        <div className="hidden items-center gap-3 sm:flex">
+          <span className="h-px w-10 bg-white/20" />
+          <span className="text-[11px] italic text-slate-400">
+            Vision Care. Fashion Forward.
+          </span>
         </div>
       </div>
     </section>
