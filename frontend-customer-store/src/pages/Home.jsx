@@ -18,7 +18,7 @@ import LensConfigurator from "../components/LensConfigurator";
 // Automatically discovers every GIF/image placed in src/assets/hero/
 // so new animations dropped into that folder are included in the carousel automatically.
 const heroGifModules = import.meta.glob(
-  "../assets/hero/**/*.{gif,GIF,webp,WEBP,png,PNG,jpg,JPG,jpeg,JPEG}",
+  "../assets/hero-images/*.{webp,WEBP,png,PNG,jpg,JPG,jpeg,JPEG}",
   { eager: true, import: "default" },
 );
 
@@ -104,7 +104,7 @@ export default function Home() {
                   <img
                     src={gif.src}
                     alt={gif.title}
-                    className="h-10 w-14 shrink-0 rounded-lg object-contain"
+                    className="h-9 w-12 shrink-0 rounded-lg object-cover"
                   />
                 ) : (
                   <Sparkles className="h-3.5 w-3.5 text-[#06B6D4]" />

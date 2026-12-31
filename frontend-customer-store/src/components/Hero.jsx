@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 
 const heroAssetModules = import.meta.glob(
-  "../assets/hero/*.{gif,GIF,webp,WEBP,png,PNG,jpg,JPG,jpeg,JPEG}",
+  "../assets/hero-images/*.{webp,WEBP,png,PNG,jpg,JPG,jpeg,JPEG}",
   { eager: true, import: "default" },
 );
 
@@ -274,7 +274,7 @@ export default function Hero({ onJumpTo }) {
               <img
                 src={satellites[0].src}
                 alt={satellites[0].title}
-                className="h-auto w-full object-contain drop-shadow-[0_14px_20px_rgba(0,0,0,0.65)]"
+                className="h-auto w-full rounded-2xl object-contain mix-blend-lighten drop-shadow-[0_14px_20px_rgba(0,0,0,0.65)]"
               />
             </button>
           )}
@@ -289,7 +289,7 @@ export default function Hero({ onJumpTo }) {
               <img
                 src={satellites[1].src}
                 alt={satellites[1].title}
-                className="h-auto w-full object-contain drop-shadow-[0_14px_20px_rgba(0,0,0,0.65)]"
+                className="h-auto w-full rounded-2xl object-contain mix-blend-lighten drop-shadow-[0_14px_20px_rgba(0,0,0,0.65)]"
               />
             </button>
           )}
@@ -304,7 +304,7 @@ export default function Hero({ onJumpTo }) {
               <img
                 src={satellites[2].src}
                 alt={satellites[2].title}
-                className="h-auto w-full object-contain drop-shadow-[0_18px_24px_rgba(0,0,0,0.75)]"
+                className="h-auto w-full rounded-2xl object-contain mix-blend-lighten drop-shadow-[0_18px_24px_rgba(0,0,0,0.75)]"
               />
             </button>
           )}
@@ -319,7 +319,7 @@ export default function Hero({ onJumpTo }) {
               <img
                 src={satellites[3].src}
                 alt={satellites[3].title}
-                className="h-auto w-full object-contain drop-shadow-[0_14px_20px_rgba(0,0,0,0.65)]"
+                className="h-auto w-full rounded-2xl object-contain mix-blend-lighten drop-shadow-[0_14px_20px_rgba(0,0,0,0.65)]"
               />
             </button>
           )}
@@ -332,7 +332,7 @@ export default function Hero({ onJumpTo }) {
                 key={activeAsset.id}
                 src={activeAsset.src}
                 alt={activeAsset.title}
-                className="relative h-auto w-full object-contain drop-shadow-[0_32px_36px_rgba(0,0,0,0.85)] transition-all duration-500"
+                className="relative h-auto w-full rounded-3xl object-contain mix-blend-lighten drop-shadow-[0_32px_36px_rgba(0,0,0,0.85)] transition-all duration-500"
               />
               <span className="mt-2 rounded-full border border-white/15 bg-[#07090F]/80 px-4 py-1 text-[10px] font-bold tracking-[0.22em] text-[#00D4FF] uppercase backdrop-blur-md">
                 {activeAsset.title}
