@@ -80,16 +80,35 @@ export default function Checkout() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              dispatch(resetCheckoutState());
-              navigate("/catalog");
-            }}
-            className="rounded-full bg-[#141517] px-8 py-3 text-xs font-bold tracking-wider text-white uppercase"
-          >
-            Continue Browsing
-          </button>
+          <div className="flex flex-wrap justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                const ordNum = confirmedOrderReceipt.orderNumber;
+                const contact =
+                  confirmedOrderReceipt.customerDetails?.phone ||
+                  confirmedOrderReceipt.customerDetails?.email ||
+                  "";
+                dispatch(resetCheckoutState());
+                navigate(
+                  `/track-order?orderNumber=${encodeURIComponent(ordNum)}&contact=${encodeURIComponent(contact)}`,
+                );
+              }}
+              className="rounded-full bg-gradient-to-r from-[#00D4FF] via-[#3B82F6] to-[#A855F7] px-7 py-3 text-xs font-bold tracking-wider text-white uppercase shadow-md"
+            >
+              Track This Order
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                dispatch(resetCheckoutState());
+                navigate("/catalog");
+              }}
+              className="rounded-full bg-[#090B10] px-7 py-3 text-xs font-bold tracking-wider text-white uppercase"
+            >
+              Continue Browsing
+            </button>
+          </div>
         </div>
       </div>
     );

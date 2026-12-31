@@ -16,6 +16,7 @@ const OrderItemSchema = new mongoose.Schema(
     },
     variantColor: { type: String, default: "" },
     priceSnapshot: { type: Number, required: true, min: 0 },
+    costPriceSnapshot: { type: Number, default: 0, min: 0 },
     taxPercentageSnapshot: { type: Number, default: 0, min: 0 },
     qty: { type: Number, required: true, min: 1 },
     note: { type: String, default: "" },

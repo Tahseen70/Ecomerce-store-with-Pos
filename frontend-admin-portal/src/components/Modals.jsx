@@ -48,7 +48,7 @@ export function LineItemEditModal({ lineItem, onClose, onSave }) {
         <div className="space-y-4">
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-400">
-              Unit Price Override ($)
+              Unit Price Override (Rs.)
             </label>
             <input
               type="number"
@@ -253,7 +253,7 @@ export function ModifierPickerModal({ product, onClose, onConfirm }) {
               >
                 <span>{mod.name}</span>
                 <span className="font-mono-num">
-                  +${Number(mod.price || 0).toFixed(2)}
+                  +Rs. {Number(mod.price || 0).toLocaleString()}
                 </span>
               </button>
             );
@@ -364,7 +364,7 @@ export function BulkPriceModal({ categories, onClose, onConfirm }) {
               }`}
             >
               <DollarSign className="h-4 w-4" />
-              Fixed ($)
+              Fixed (Rs.)
             </button>
           </div>
 
@@ -402,19 +402,130 @@ export function BulkPriceModal({ categories, onClose, onConfirm }) {
   );
 }
 
+export function CategoryFormModal({ onClose, onSave }) {
+  const [name, setName] = useState("");
+  const [domainType, setDomainType] = useState("OPTICAL");
+  const [taxPercentage, setTaxPercentage] = useState("10");
+  const [description, setDescription] = useState("");
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!name.trim()) return;
+    onSave({
+      name: name.trim(),
+      domainType,
+      taxPercentage: Number(taxPercentage || 0),
+      description: description.trim(),
+    });
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+      <form
+        onSubmit={handleSubmit}
+        className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl"
+      >
+        <div className="mb-4 flex items-center justify-between">
+          <h3 className="text-lg font-bold text-white">Create New Category</h3>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-1 text-slate-400 hover:text-white"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <div className="space-y-3.5">
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-400">
+              Category Name
+            </label>
+            <input
+              required
+              placeholder="e.g. Polarized Sunglasses, Reading Glasses"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="h-10 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-400">
+                Domain Type
+              </label>
+              <select
+                value={domainType}
+                onChange={(e) => setDomainType(e.target.value)}
+                className="h-10 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white"
+              >
+                <option value="OPTICAL">OPTICAL</option>
+                <option value="RMS">RMS (Café/Food)</option>
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-400">
+                Tax (%)
+              </label>
+              <input
+                type="number"
+                min="0"
+                max="100"
+                value={taxPercentage}
+                onChange={(e) => setTaxPercentage(e.target.value)}
+                className="font-mono-num h-10 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-400">
+              Description (Optional)
+            </label>
+            <input
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Short description..."
+              className="h-10 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white"
+            />
+          </div>
+        </div>
+
+        <div className="mt-6 flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-xl border border-slate-700 px-4 py-2.5 text-xs font-bold text-slate-300"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            className="rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-indigo-500"
+          >
+            Create Category
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
 export function ProductFormModal({ categories, initialProduct, onClose, onSave }) {
   const isEdit = Boolean(initialProduct?._id);
   const [form, setForm] = useState({
     sku: initialProduct?.sku || "",
     name: initialProduct?.name || "",
-    brand: initialProduct?.brand || "Atelier Optique",
+    brand: initialProduct?.brand || "Concept Eyewear",
     domainType: initialProduct?.domainType || "OPTICAL",
     categoryId:
       initialProduct?.categoryId?._id ||
       initialProduct?.categoryId ||
       categories[0]?._id ||
       "",
-    basePrice: initialProduct?.basePrice ?? 150,
+    costPrice: initialProduct?.costPrice ?? 0,
+    basePrice: initialProduct?.basePrice ?? 1500,
     salePrice: initialProduct?.salePrice ?? "",
     stockQuantity: initialProduct?.stockQuantity ?? 10,
     lowStockThreshold: initialProduct?.lowStockThreshold ?? 4,
@@ -434,6 +545,8 @@ export function ProductFormModal({ categories, initialProduct, onClose, onSave }
       brand: form.brand,
       domainType: form.domainType,
       categoryId: form.categoryId,
+      costPrice: Number(form.costPrice || 0),
+      purchaseUnitCost: Number(form.costPrice || 0),
       basePrice: Number(form.basePrice),
       salePrice: form.salePrice === "" ? null : Number(form.salePrice),
       stockQuantity: Number(form.stockQuantity),
@@ -457,7 +570,7 @@ export function ProductFormModal({ categories, initialProduct, onClose, onSave }
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
       <form
         onSubmit={handleSubmit}
-        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl"
+        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl sm:p-6"
       >
         <div className="mb-4 flex items-center justify-between">
           <h3 className="text-lg font-bold text-white">
@@ -472,7 +585,7 @@ export function ProductFormModal({ categories, initialProduct, onClose, onSave }
           </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label className="mb-1 block text-xs text-slate-400">SKU</label>
             <input
@@ -494,7 +607,7 @@ export function ProductFormModal({ categories, initialProduct, onClose, onSave }
             </select>
           </div>
 
-          <div className="col-span-2">
+          <div className="sm:col-span-2">
             <label className="mb-1 block text-xs text-slate-400">Name</label>
             <input
               required
@@ -529,7 +642,20 @@ export function ProductFormModal({ categories, initialProduct, onClose, onSave }
 
           <div>
             <label className="mb-1 block text-xs text-slate-400">
-              Base Price ($)
+              Cost Price (Rs.)
+            </label>
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              value={form.costPrice}
+              onChange={(e) => setForm({ ...form, costPrice: e.target.value })}
+              className="font-mono-num h-10 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs text-slate-400">
+              Base Price (Rs.)
             </label>
             <input
               type="number"
@@ -542,7 +668,7 @@ export function ProductFormModal({ categories, initialProduct, onClose, onSave }
           </div>
           <div>
             <label className="mb-1 block text-xs text-slate-400">
-              Sale Price ($ optional)
+              Sale Price (Rs. optional)
             </label>
             <input
               type="number"
@@ -626,7 +752,7 @@ export function ProductFormModal({ categories, initialProduct, onClose, onSave }
             </>
           )}
 
-          <div className="col-span-2">
+          <div className="sm:col-span-2">
             <label className="mb-1 block text-xs text-slate-400">
               Product Image URL
             </label>

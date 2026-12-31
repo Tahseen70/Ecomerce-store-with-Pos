@@ -1,6 +1,8 @@
 const mongoose = require("mongoose");
 const Order = require("../models/Order");
 const Product = require("../models/Product");
+const Expense = require("../models/Expense");
+const { buildDateRange } = require("./expenseController");
 const { emitStockChanged, emitOrderCreated } = require("../sockets");
 
 const round2 = (n) => Math.round((Number(n || 0) + Number.EPSILON) * 100) / 100;
@@ -97,6 +99,7 @@ const executeOrderWithAtomicStock = async ({
         domainTypeSnapshot: product.domainType,
         variantColor: reqItem.variantColor || "",
         priceSnapshot: unitPrice,
+        costPriceSnapshot: round2(product.costPrice || 0),
         taxPercentageSnapshot: taxPct,
         qty,
         note: reqItem.note || "",
@@ -286,10 +289,84 @@ const updateOrderStatus = async (req, res) => {
   }
 };
 
+const trackOrder = async (req, res) => {
+  try {
+    const { orderNumber, contact } = req.query;
+    if (!orderNumber || !contact) {
+      return res.status(400).json({
+        success: false,
+        message: "Order number and phone/email are required",
+      });
+    }
+
+    const cleanOrderNum = String(orderNumber).trim();
+    const cleanContact = String(contact).trim().toLowerCase();
+
+    const order = await Order.findOne({
+      orderNumber: new RegExp(`^${cleanOrderNum.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i"),
+    });
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: "No order found with that order number",
+      });
+    }
+
+    const orderPhone = String(order.customerDetails?.phone || "").trim().toLowerCase();
+    const orderEmail = String(order.customerDetails?.email || "").trim().toLowerCase();
+
+    if (cleanContact !== orderPhone && cleanContact !== orderEmail) {
+      return res.status(403).json({
+        success: false,
+        message: "Phone or email does not match this order",
+      });
+    }
+
+    return res.json({
+      success: true,
+      order: {
+        orderNumber: order.orderNumber,
+        orderStatus: order.orderStatus,
+        paymentStatus: order.paymentStatus,
+        deliveryMode: order.deliveryMode,
+        createdAt: order.createdAt,
+        updatedAt: order.updatedAt,
+        subtotal: order.subtotal,
+        discountAmount: order.discountAmount,
+        taxAmount: order.taxAmount,
+        grandTotal: order.grandTotal,
+        customerName: order.customerDetails?.name || "Guest",
+        items: (order.items || []).map((it) => ({
+          nameSnapshot: it.nameSnapshot,
+          skuSnapshot: it.skuSnapshot,
+          variantColor: it.variantColor,
+          qty: it.qty,
+          priceSnapshot: it.priceSnapshot,
+          lensOptions: it.lensOptions,
+        })),
+      },
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+};
+
 const getSalesReports = async (req, res) => {
   try {
-    const [orders, lowStockProducts, totalProducts] = await Promise.all([
-      Order.find().sort({ createdAt: -1 }).limit(500),
+    const { period = "ALL", date, month, year } = req.query;
+    const range = buildDateRange({ period, date, month, year });
+
+    const orderFilter = { orderStatus: { $ne: "CANCELLED" } };
+    const expenseFilter = {};
+    if (range) {
+      orderFilter.createdAt = { $gte: range.start, $lte: range.end };
+      expenseFilter.date = { $gte: range.start, $lte: range.end };
+    }
+
+    const [orders, expenses, lowStockProducts, totalProducts] = await Promise.all([
+      Order.find(orderFilter).sort({ createdAt: -1 }).limit(1000),
+      Expense.find(expenseFilter).sort({ date: -1 }).limit(500),
       Product.find({
         isActive: true,
         $expr: { $lte: ["$stockQuantity", "$lowStockThreshold"] },
@@ -307,29 +384,55 @@ const getSalesReports = async (req, res) => {
 
     let opticalRevenue = 0;
     let rmsRevenue = 0;
+    let totalCogs = 0;
     for (const o of orders) {
       for (const item of o.items) {
         const line = (item.priceSnapshot || 0) * (item.qty || 1);
         if (item.domainTypeSnapshot === "RMS") rmsRevenue += line;
         else opticalRevenue += line;
+        totalCogs += (item.costPriceSnapshot || 0) * (item.qty || 1);
       }
     }
 
+    const stockPurchaseExpenses = expenses
+      .filter((e) => e.category === "STOCK_PURCHASE")
+      .reduce((acc, e) => acc + (e.amount || 0), 0);
+    const operatingExpenses = expenses
+      .filter((e) => e.category !== "STOCK_PURCHASE")
+      .reduce((acc, e) => acc + (e.amount || 0), 0);
+    const totalExpenses = stockPurchaseExpenses + operatingExpenses;
+
+    const grossProfit = totalRevenue - totalCogs;
+    const netProfit = grossProfit - operatingExpenses;
+    const netCashFlow = totalRevenue - totalExpenses;
+
     return res.json({
       success: true,
+      period,
+      dateRange: range
+        ? { start: range.start.toISOString(), end: range.end.toISOString() }
+        : null,
       summary: {
         totalRevenue: round2(totalRevenue),
         posRevenue: round2(posRevenue),
         webRevenue: round2(webRevenue),
         opticalRevenue: round2(opticalRevenue),
         rmsRevenue: round2(rmsRevenue),
+        totalCogs: round2(totalCogs),
+        grossProfit: round2(grossProfit),
+        operatingExpenses: round2(operatingExpenses),
+        stockPurchaseExpenses: round2(stockPurchaseExpenses),
+        totalExpenses: round2(totalExpenses),
+        netProfit: round2(netProfit),
+        netCashFlow: round2(netCashFlow),
         totalOrders: orders.length,
         avgOrderValue: orders.length ? round2(totalRevenue / orders.length) : 0,
         lowStockCount: lowStockProducts.length,
         totalProducts,
       },
       lowStockProducts,
-      recentOrders: orders.slice(0, 20),
+      recentOrders: orders.slice(0, 30),
+      expenses,
     });
   } catch (err) {
     return res.status(500).json({ success: false, message: err.message });
@@ -341,5 +444,6 @@ module.exports = {
   createStorefrontOrder,
   getOrders,
   updateOrderStatus,
+  trackOrder,
   getSalesReports,
 };

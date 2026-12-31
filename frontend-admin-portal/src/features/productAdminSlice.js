@@ -21,6 +21,20 @@ export const fetchProducts = createAsyncThunk(
   },
 );
 
+export const createCategory = createAsyncThunk(
+  "productAdmin/createCategory",
+  async (categoryData, { rejectWithValue }) => {
+    try {
+      const { data } = await api.post("/categories", categoryData);
+      return data.category;
+    } catch (err) {
+      return rejectWithValue(
+        err.response?.data?.message || "Failed to create category",
+      );
+    }
+  },
+);
+
 export const createProduct = createAsyncThunk(
   "productAdmin/createProduct",
   async (productData, { rejectWithValue }) => {
@@ -160,6 +174,13 @@ const productAdminSlice = createSlice({
       .addCase(deleteProduct.fulfilled, (state, action) => {
         delete state.entities[action.payload];
         state.ids = state.ids.filter((id) => id !== action.payload);
+      })
+      .addCase(createCategory.fulfilled, (state, action) => {
+        const cat = action.payload;
+        if (cat && !state.categories.some((c) => c._id === cat._id)) {
+          state.categories.push(cat);
+          state.categories.sort((a, b) => a.name.localeCompare(b.name));
+        }
       });
   },
 });

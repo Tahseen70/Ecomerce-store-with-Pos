@@ -34,15 +34,17 @@ export default function Login() {
 
       <div className="relative z-10 w-full max-w-md rounded-3xl border border-slate-800 bg-slate-900/90 p-8 shadow-2xl backdrop-blur-xl">
         <div className="mb-8 flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-lg shadow-indigo-600/30">
-            <Glasses className="h-6 w-6" />
-          </div>
+          <img
+            src="/assets/logo.jpg"
+            alt="Concept Eye Wear"
+            className="h-14 w-14 rounded-2xl border border-cyan-500/40 object-cover shadow-lg shadow-cyan-500/20"
+          />
           <div>
             <h1 className="text-xl font-extrabold tracking-tight text-white">
-              ATELIER COMMAND
+              CONCEPT EYE WEAR
             </h1>
-            <p className="text-xs text-slate-400">
-              Hybrid RMS & Optician POS Portal
+            <p className="text-xs text-cyan-400">
+              Admin Portal &amp; Optician POS
             </p>
           </div>
         </div>

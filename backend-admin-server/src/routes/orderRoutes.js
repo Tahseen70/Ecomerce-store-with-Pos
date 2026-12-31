@@ -4,6 +4,7 @@ const {
   createStorefrontOrder,
   getOrders,
   updateOrderStatus,
+  trackOrder,
   getSalesReports,
 } = require("../controllers/orderController");
 const {
@@ -28,6 +29,7 @@ router.post(
 );
 
 router.post("/orders/storefront", optionalCustomer, createStorefrontOrder);
+router.get("/orders/track", trackOrder);
 
 router.get(
   "/orders",

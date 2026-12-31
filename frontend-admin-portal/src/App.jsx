@@ -59,14 +59,16 @@ function AdminShell({ children }) {
       {/* Mobile Top Bar */}
       <header className="no-print sticky top-0 z-30 flex items-center justify-between border-b border-slate-800 bg-slate-900/95 px-4 py-3 backdrop-blur-md lg:hidden">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-md shadow-indigo-600/30">
-            <Glasses className="h-4 w-4" />
-          </div>
+          <img
+            src="/assets/logo.jpg"
+            alt="Concept Eye Wear"
+            className="h-9 w-9 rounded-xl border border-cyan-500/40 object-cover shadow-md shadow-cyan-500/20"
+          />
           <div>
             <p className="text-sm font-extrabold tracking-tight text-white">
-              {storeName || "Concept Eyewear"}
+              {storeName || "Concept Eye Wear"}
             </p>
-            <p className="text-[10px] font-semibold text-indigo-400">
+            <p className="text-[10px] font-semibold text-cyan-400">
               {role} • {currencyCode}
             </p>
           </div>
@@ -98,14 +100,16 @@ function AdminShell({ children }) {
         <div>
           <div className="mb-6 flex items-center justify-between px-2">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-lg shadow-indigo-600/30">
-                <Glasses className="h-5 w-5" />
-              </div>
+              <img
+                src="/assets/logo.jpg"
+                alt="Concept Eye Wear"
+                className="h-10 w-10 rounded-xl border border-cyan-500/40 object-cover shadow-lg shadow-cyan-500/20"
+              />
               <div>
                 <p className="text-sm font-extrabold tracking-tight text-white">
-                  {storeName || "Concept Eyewear"}
+                  {storeName || "Concept Eye Wear"}
                 </p>
-                <p className="text-[10px] font-semibold text-indigo-400">
+                <p className="text-[10px] font-semibold text-cyan-400">
                   {role} • {currencyCode}
                 </p>
               </div>

@@ -4,58 +4,22 @@ import { Phone, MapPin, Clock, Sparkles } from "lucide-react";
 export function ConceptEyewearLogo({ size = 42, light = false }) {
   return (
     <div className="flex items-center gap-3 select-none">
-      <div
-        className={`relative flex items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-105 ${
-          light
-            ? "bg-white/10 text-[#C5A059] ring-1 ring-white/20"
-            : "bg-[#141517] text-[#C5A059] shadow-md shadow-stone-900/15"
-        }`}
+      <img
+        src="/assets/logo.jpg"
+        alt="Concept Eye Wear"
+        className="rounded-xl border border-cyan-400/30 object-cover shadow-md transition-transform duration-300 group-hover:scale-105"
         style={{ width: size, height: size }}
-      >
-        <svg
-          viewBox="0 0 48 48"
-          fill="none"
-          className="h-6 w-6"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <circle
-            cx="15"
-            cy="24"
-            r="8.5"
-            stroke="currentColor"
-            strokeWidth="2.4"
-          />
-          <circle
-            cx="33"
-            cy="24"
-            r="8.5"
-            stroke="currentColor"
-            strokeWidth="2.4"
-          />
-          <path
-            d="M23.5 22.5C24.2 21.4 25.8 21.4 26.5 22.5"
-            stroke="currentColor"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-          />
-          <path
-            d="M4 22L6.5 23M44 22L41.5 23"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          />
-        </svg>
-      </div>
+      />
       <div>
         <span
-          className={`font-serif-display block text-lg font-bold tracking-tight ${
+          className={`font-serif-display block text-base font-bold tracking-tight sm:text-lg ${
             light ? "text-white" : "text-stone-900"
           }`}
         >
-          CONCEPT EYEWEAR
+          CONCEPT EYE WEAR
         </span>
-        <span className="block text-[9px] font-bold tracking-[0.26em] text-[#C5A059] uppercase">
-          Pakistan • Precision Optics
+        <span className="block bg-gradient-to-r from-[#00D4FF] to-[#A855F7] bg-clip-text text-[9px] font-bold tracking-[0.18em] text-transparent uppercase">
+          Computerized Eye Testing • Qualified Opticians
         </span>
       </div>
     </div>
@@ -73,9 +37,9 @@ export default function Footer({ storeSettings }) {
   return (
     <footer
       id="contact"
-      className="relative overflow-hidden border-t border-white/10 bg-[#0E0F11] pt-16 pb-8 text-stone-300"
+      className="relative overflow-hidden border-t border-white/10 bg-[#090B10] pt-16 pb-8 text-stone-300"
     >
-      <div className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[600px] -translate-x-1/2 rounded-full bg-[#C5A059]/10 blur-3xl" />
+      <div className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[600px] -translate-x-1/2 rounded-full bg-[#00D4FF]/10 blur-3xl" />
 
       <div className="relative mx-auto max-w-7xl px-6">
         <div className="grid grid-cols-1 gap-10 pb-12 md:grid-cols-2 lg:grid-cols-4">

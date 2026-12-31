@@ -1,5 +1,6 @@
 const Product = require("../models/Product");
 const Category = require("../models/Category");
+const Expense = require("../models/Expense");
 const {
   emitProductUpdated,
   emitProductCreated,
@@ -138,11 +139,27 @@ const getProductById = async (req, res) => {
 
 const createProduct = async (req, res) => {
   try {
-    const product = await Product.create(req.body);
+    const { recordStockExpense, ...productData } = req.body;
+    const product = await Product.create(productData);
     const populated = await Product.findById(product._id).populate(
       "categoryId",
       "name slug domainType taxPercentage",
     );
+
+    const qty = Number(populated.stockQuantity || 0);
+    const unitCost = Number(populated.costPrice || 0);
+    if (qty > 0 && unitCost > 0 && recordStockExpense !== false) {
+      await Expense.create({
+        title: `Initial Stock: ${populated.name} (+${qty} units)`,
+        category: "STOCK_PURCHASE",
+        amount: Math.round(qty * unitCost * 100) / 100,
+        productId: populated._id,
+        quantityAdded: qty,
+        note: `SKU ${populated.sku} @ Rs. ${unitCost}/unit`,
+        createdBy: req.user?._id || null,
+        createdByName: req.user?.fullName || req.user?.username || "",
+      });
+    }
 
     emitProductCreated(populated);
     await recordAudit({
@@ -167,11 +184,58 @@ const updateProduct = async (req, res) => {
       return res.status(404).json({ success: false, message: "Product not found" });
     }
 
-    const previousStock = existing.stockQuantity;
-    const updated = await Product.findByIdAndUpdate(id, req.body, {
+    const {
+      recordStockExpense,
+      purchaseUnitCost,
+      stockPurchaseTotal,
+      ...updatePayload
+    } = req.body;
+
+    const previousStock = Number(existing.stockQuantity || 0);
+    const nextStock =
+      updatePayload.stockQuantity !== undefined
+        ? Number(updatePayload.stockQuantity)
+        : previousStock;
+    const stockAdded = nextStock - previousStock;
+
+    if (stockAdded > 0 && purchaseUnitCost !== undefined && updatePayload.costPrice === undefined) {
+      const unitC = Number(purchaseUnitCost || 0);
+      const prevTotalVal = previousStock * Number(existing.costPrice || 0);
+      const addedVal = stockAdded * unitC;
+      if (nextStock > 0) {
+        updatePayload.costPrice =
+          Math.round(((prevTotalVal + addedVal) / nextStock) * 100) / 100;
+      }
+    }
+
+    const updated = await Product.findByIdAndUpdate(id, updatePayload, {
       new: true,
       runValidators: true,
     }).populate("categoryId", "name slug domainType taxPercentage");
+
+    if (stockAdded > 0 && recordStockExpense !== false) {
+      const effectiveUnitCost =
+        purchaseUnitCost !== undefined
+          ? Number(purchaseUnitCost)
+          : Number(updated.costPrice || existing.costPrice || 0);
+      const purchaseAmount =
+        stockPurchaseTotal !== undefined
+          ? Number(stockPurchaseTotal)
+          : Math.round(stockAdded * effectiveUnitCost * 100) / 100;
+
+      if (purchaseAmount > 0) {
+        await Expense.create({
+          title: `Stock Purchase: ${updated.name} (+${stockAdded} units)`,
+          category: "STOCK_PURCHASE",
+          amount: purchaseAmount,
+          productId: updated._id,
+          quantityAdded: stockAdded,
+          note: `SKU ${updated.sku} @ Rs. ${effectiveUnitCost}/unit`,
+          createdBy: req.user?._id || null,
+          createdByName: req.user?.fullName || req.user?.username || "",
+        });
+      }
+    }
 
     emitProductUpdated(updated);
     if (previousStock !== updated.stockQuantity) {

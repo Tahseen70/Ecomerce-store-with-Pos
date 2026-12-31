@@ -347,7 +347,7 @@ export default function POSTerminal() {
                 type="button"
                 disabled={isOut}
                 onClick={() => handleTileClick(product)}
-                className={`group relative flex min-h-[146px] flex-col justify-between rounded-2xl border p-3.5 text-left transition-all active:scale-[0.98] ${
+                className={`group relative flex h-[168px] flex-col justify-between rounded-2xl border p-3.5 text-left transition-all active:scale-[0.98] ${
                   isOut
                     ? "cursor-not-allowed border-slate-800/60 bg-slate-900/40 opacity-50"
                     : "border-slate-800 bg-slate-900 hover:border-indigo-500/70 hover:bg-slate-800/80 hover:shadow-lg hover:shadow-indigo-950/40"
@@ -386,11 +386,11 @@ export default function POSTerminal() {
                   </span>
                 </div>
 
-                <div className="my-2">
+                <div className="my-2 min-w-0">
                   <h3 className="line-clamp-2 text-sm font-bold text-slate-100 group-hover:text-white">
                     {product.name}
                   </h3>
-                  <p className="mt-0.5 text-xs text-slate-400">
+                  <p className="mt-0.5 truncate text-xs text-slate-400">
                     {product.brand}
                     {product.opticalSpecs?.frameShape &&
                     product.opticalSpecs.frameShape !== "N/A"
@@ -445,7 +445,7 @@ export default function POSTerminal() {
         </div>
 
         {/* Customer & Order Mode Strip */}
-        <div className="grid grid-cols-2 gap-2 border-b border-slate-800 bg-slate-950/50 px-4 py-2.5">
+        <div className="grid grid-cols-1 gap-2 border-b border-slate-800 bg-slate-950/50 px-4 py-2.5 sm:grid-cols-2">
           <div className="relative">
             <User className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
             <input
@@ -466,8 +466,9 @@ export default function POSTerminal() {
             className="h-9 rounded-lg border border-slate-700 bg-slate-900 px-2.5 text-xs text-white focus:border-indigo-500 focus:outline-none"
           >
             <option value="TAKE_AWAY">Take Away / Optical Counter</option>
-            <option value="DINE_IN">Café Table / Lounge</option>
             <option value="IN_STORE_PICKUP">Lab Pickup</option>
+            <option value="DELIVERY">Home Delivery</option>
+            <option value="DINE_IN">Café Table / Lounge</option>
           </select>
         </div>
 
@@ -497,7 +498,7 @@ export default function POSTerminal() {
                         {item.name}
                       </p>
                       <p className="font-mono-num text-[11px] text-slate-400">
-                        ${Number(item.unitPrice).toFixed(2)} each
+                        {currencySymbol} {Number(item.unitPrice).toLocaleString()} each
                         {item.variantColor ? ` • ${item.variantColor}` : ""}
                       </p>
                       {item.modifiers?.length > 0 && (
@@ -517,7 +518,7 @@ export default function POSTerminal() {
                       )}
                     </div>
                     <span className="font-mono-num text-sm font-extrabold text-white">
-                      ${lineTotal.toFixed(2)}
+                      {currencySymbol} {lineTotal.toLocaleString()}
                     </span>
                   </div>
 
@@ -585,7 +586,7 @@ export default function POSTerminal() {
               className="h-9 rounded-lg border border-slate-700 bg-slate-900 px-2 text-xs text-slate-200"
             >
               <option value="PERCENTAGE">Disc %</option>
-              <option value="FIXED">Disc $</option>
+              <option value="FIXED">Disc {currencySymbol}</option>
             </select>
             <input
               type="number"
@@ -667,7 +668,7 @@ export default function POSTerminal() {
           )}
 
           {/* Action Buttons */}
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             <button
               type="button"
               onClick={() => {
@@ -685,7 +686,7 @@ export default function POSTerminal() {
               type="button"
               disabled={submitting || !activeCart.items.length}
               onClick={handlePayAndPrint}
-              className="col-span-2 flex h-12 items-center justify-center gap-2 rounded-xl bg-emerald-600 text-sm font-extrabold text-white shadow-lg shadow-emerald-900/40 transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex h-12 items-center justify-center gap-2 rounded-xl bg-emerald-600 text-sm font-extrabold text-white shadow-lg shadow-emerald-900/40 transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-2"
             >
               {submitting ? (
                 "Processing..."

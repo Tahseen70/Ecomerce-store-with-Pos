@@ -44,6 +44,7 @@ app.use("/api/v1", require("./routes/productRoutes"));
 app.use("/api/v1", require("./routes/orderRoutes"));
 app.use("/api/v1", require("./routes/settingRoutes"));
 app.use("/api/v1", require("./routes/reviewRoutes"));
+app.use("/api/v1", require("./routes/expenseRoutes"));
 
 const startServer = async () => {
   await connectDB();

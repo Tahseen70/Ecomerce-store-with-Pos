@@ -30,6 +30,7 @@ import CatalogListing from "./pages/CatalogListing";
 import ProductDetail from "./pages/ProductDetail";
 import Checkout from "./pages/Checkout";
 import CustomerAccount from "./pages/CustomerAccount";
+import TrackOrder from "./pages/TrackOrder";
 
 function Navbar({ onOpenContact }) {
   const dispatch = useDispatch();
@@ -50,56 +51,62 @@ function Navbar({ onOpenContact }) {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-[#FAF8F5]/90 backdrop-blur-lg">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#090B10]/95 text-white backdrop-blur-lg">
       <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-2 px-4 sm:h-20 sm:px-6">
         <Link to="/" className="group shrink-0">
-          <ConceptEyewearLogo size={38} />
+          <ConceptEyewearLogo size={38} light />
         </Link>
 
         {/* Primary Navigation */}
-        <nav className="hidden items-center gap-7 text-xs font-bold tracking-wider text-stone-700 uppercase lg:flex">
+        <nav className="hidden items-center gap-6 text-xs font-bold tracking-wider text-stone-300 uppercase lg:flex">
           <Link
             to="/"
-            className="relative py-1 transition hover:text-[#C5A059]"
+            className="relative py-1 transition hover:text-[#00D4FF]"
           >
             Home
           </Link>
           <button
             type="button"
             onClick={() => navFilter("OPTICAL", "eyeglasses")}
-            className="transition hover:text-[#C5A059]"
+            className="transition hover:text-[#00D4FF]"
           >
             Glasses
           </button>
           <button
             type="button"
             onClick={() => navFilter("OPTICAL", "contact-lenses")}
-            className="transition hover:text-[#C5A059]"
+            className="transition hover:text-[#00D4FF]"
           >
             Contacts
           </button>
           <button
             type="button"
             onClick={() => navFilter("OPTICAL", "sunglasses")}
-            className="transition hover:text-[#C5A059]"
+            className="transition hover:text-[#00D4FF]"
           >
             Sun Glasses
           </button>
           <button
             type="button"
             onClick={() => navFilter("OPTICAL", "accessories")}
-            className="transition hover:text-[#C5A059]"
+            className="transition hover:text-[#00D4FF]"
           >
             Accessories
           </button>
+          <Link
+            to="/track-order"
+            className="transition hover:text-[#00D4FF]"
+          >
+            Track Order
+          </Link>
         </nav>
 
         {/* Right Actions */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 sm:gap-2.5">
           <button
             type="button"
             onClick={onOpenContact}
-            className="hidden h-10 items-center gap-1.5 rounded-full border border-[#C5A059] bg-[#C5A059]/10 px-4 text-xs font-bold text-stone-900 transition hover:bg-[#C5A059] hover:text-white sm:inline-flex"
+            className="hidden h-10 items-center gap-1.5 rounded-full border border-cyan-400/40 bg-cyan-500/10 px-4 text-xs font-bold text-cyan-200 transition hover:bg-[#00D4FF] hover:text-stone-950 sm:inline-flex"
           >
             <MessageCircle className="h-3.5 w-3.5" />
             Get in Touch
@@ -107,9 +114,9 @@ function Navbar({ onOpenContact }) {
 
           <Link
             to="/account"
-            className="flex h-10 items-center gap-1.5 rounded-full border border-stone-300 bg-white px-4 text-xs font-bold text-stone-800 transition hover:border-stone-900"
+            className="flex h-10 items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 text-xs font-bold text-white transition hover:border-[#00D4FF] sm:px-4"
           >
-            <User className="h-4 w-4" />
+            <User className="h-4 w-4 text-[#00D4FF]" />
             <span className="hidden sm:inline">
               {isAuthenticated ? customer?.name?.split(" ")[0] : "Account"}
             </span>
@@ -118,16 +125,16 @@ function Navbar({ onOpenContact }) {
           <button
             type="button"
             onClick={() => dispatch(setCartDrawerOpen(true))}
-            className="flex h-10 items-center gap-2 rounded-full bg-[#141517] px-4 text-xs font-bold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#1B4332]"
+            className="flex h-10 items-center gap-2 rounded-full bg-gradient-to-r from-[#00D4FF] via-[#3B82F6] to-[#A855F7] px-3.5 text-xs font-bold text-white shadow-md shadow-cyan-500/20 transition hover:opacity-95 sm:px-4"
           >
-            <ShoppingCart className="h-4 w-4 text-[#C5A059]" />
+            <ShoppingCart className="h-4 w-4" />
             <span>Cart ({cartCount})</span>
           </button>
 
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-stone-300 bg-white lg:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white lg:hidden"
           >
             {mobileOpen ? (
               <X className="h-4 w-4" />
@@ -140,8 +147,8 @@ function Navbar({ onOpenContact }) {
 
       {/* Mobile Nav Drawer */}
       {mobileOpen && (
-        <div className="animate-fade-up border-t border-stone-200 bg-white px-6 py-4 lg:hidden">
-          <div className="flex flex-col gap-3 text-xs font-bold tracking-wider text-stone-800 uppercase">
+        <div className="border-t border-white/10 bg-[#0D1017] px-6 py-4 lg:hidden">
+          <div className="flex flex-col gap-3 text-xs font-bold tracking-wider text-stone-200 uppercase">
             <Link to="/" onClick={() => setMobileOpen(false)}>
               Home
             </Link>
@@ -173,13 +180,20 @@ function Navbar({ onOpenContact }) {
             >
               Accessories
             </button>
+            <Link
+              to="/track-order"
+              onClick={() => setMobileOpen(false)}
+              className="text-[#00D4FF]"
+            >
+              Track Order
+            </Link>
             <button
               type="button"
               onClick={() => {
                 setMobileOpen(false);
                 onOpenContact();
               }}
-              className="text-left text-[#C5A059]"
+              className="text-left text-[#C084FC]"
             >
               Get in Touch
             </button>
@@ -211,6 +225,7 @@ export default function App() {
             <Route path="/product/:id" element={<ProductDetail />} />
             <Route path="/checkout" element={<Checkout />} />
             <Route path="/account" element={<CustomerAccount />} />
+            <Route path="/track-order" element={<TrackOrder />} />
           </Routes>
         </main>
         <Footer storeSettings={storeSettings} />

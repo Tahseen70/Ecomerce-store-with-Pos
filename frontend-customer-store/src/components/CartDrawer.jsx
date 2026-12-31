@@ -60,7 +60,7 @@ export default function CartDrawer() {
                   <AlertCircle className="h-4 w-4 shrink-0 text-amber-600" />
                   <span>
                     {alert.type === "PRICE"
-                      ? `Live sync: "${alert.productName}" updated from $${alert.oldPrice} to $${alert.newPrice}.`
+                      ? `Live sync: "${alert.productName}" updated from ${currencySymbol} ${alert.oldPrice} to ${currencySymbol} ${alert.newPrice}.`
                       : `Stock adjusted for "${alert.productName}" (${alert.newStock} available).`}
                   </span>
                 </div>

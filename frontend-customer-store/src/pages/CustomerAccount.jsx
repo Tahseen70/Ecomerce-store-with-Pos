@@ -288,60 +288,152 @@ export default function CustomerAccount() {
             <p className="text-xs font-bold text-stone-700">
               Save New Prescription Profile
             </p>
-            <input
-              required
-              placeholder="Profile Name (e.g., Reading / Everyday)"
-              value={newRx.profileName}
-              onChange={(e) =>
-                setNewRx({ ...newRx, profileName: e.target.value })
-              }
-              className="h-10 w-full rounded-xl border border-stone-300 px-3 text-xs"
-            />
-            <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
+            <div>
+              <label className="mb-1 block text-[11px] font-semibold text-stone-600">
+                Profile Name
+              </label>
               <input
-                type="number"
-                step="0.25"
-                placeholder="OD SPH"
-                value={newRx.odSphere}
+                required
+                placeholder="e.g., Reading, Everyday Distance, Driving"
+                value={newRx.profileName}
                 onChange={(e) =>
-                  setNewRx({ ...newRx, odSphere: Number(e.target.value) })
+                  setNewRx({ ...newRx, profileName: e.target.value })
                 }
-                className="h-9 rounded-lg border border-stone-300 px-2"
+                className="h-10 w-full rounded-xl border border-stone-300 px-3 text-xs"
               />
-              <input
-                type="number"
-                step="0.25"
-                placeholder="OS SPH"
-                value={newRx.osSphere}
-                onChange={(e) =>
-                  setNewRx({ ...newRx, osSphere: Number(e.target.value) })
-                }
-                className="h-9 rounded-lg border border-stone-300 px-2"
-              />
-              <input
-                type="number"
-                placeholder="PD"
-                value={newRx.pd}
-                onChange={(e) =>
-                  setNewRx({ ...newRx, pd: Number(e.target.value) })
-                }
-                className="h-9 rounded-lg border border-stone-300 px-2"
-              />
-              <button
-                type="submit"
-                className="flex h-9 items-center justify-center gap-1 rounded-lg bg-[#141517] font-bold text-white"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                Save
-              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5 text-xs sm:grid-cols-3">
+              <div>
+                <label className="mb-1 block text-[11px] font-semibold text-stone-600">
+                  Right Eye (OD SPH)
+                </label>
+                <input
+                  type="number"
+                  step="0.25"
+                  min="-20"
+                  max="20"
+                  value={newRx.odSphere}
+                  onChange={(e) =>
+                    setNewRx({ ...newRx, odSphere: Number(e.target.value) })
+                  }
+                  className="font-mono-num h-9 w-full rounded-lg border border-stone-300 px-2.5"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-semibold text-stone-600">
+                  Right Eye (OD CYL)
+                </label>
+                <input
+                  type="number"
+                  step="0.25"
+                  min="-6"
+                  max="6"
+                  value={newRx.odCyl}
+                  onChange={(e) =>
+                    setNewRx({ ...newRx, odCyl: Number(e.target.value) })
+                  }
+                  className="font-mono-num h-9 w-full rounded-lg border border-stone-300 px-2.5"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-semibold text-stone-600">
+                  Right Axis (1–180°)
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  max="180"
+                  value={newRx.odAxis}
+                  onChange={(e) =>
+                    setNewRx({ ...newRx, odAxis: Number(e.target.value) })
+                  }
+                  className="font-mono-num h-9 w-full rounded-lg border border-stone-300 px-2.5"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-[11px] font-semibold text-stone-600">
+                  Left Eye (OS SPH)
+                </label>
+                <input
+                  type="number"
+                  step="0.25"
+                  min="-20"
+                  max="20"
+                  value={newRx.osSphere}
+                  onChange={(e) =>
+                    setNewRx({ ...newRx, osSphere: Number(e.target.value) })
+                  }
+                  className="font-mono-num h-9 w-full rounded-lg border border-stone-300 px-2.5"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-semibold text-stone-600">
+                  Left Eye (OS CYL)
+                </label>
+                <input
+                  type="number"
+                  step="0.25"
+                  min="-6"
+                  max="6"
+                  value={newRx.osCyl}
+                  onChange={(e) =>
+                    setNewRx({ ...newRx, osCyl: Number(e.target.value) })
+                  }
+                  className="font-mono-num h-9 w-full rounded-lg border border-stone-300 px-2.5"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-semibold text-stone-600">
+                  Left Axis (1–180°)
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  max="180"
+                  value={newRx.osAxis}
+                  onChange={(e) =>
+                    setNewRx({ ...newRx, osAxis: Number(e.target.value) })
+                  }
+                  className="font-mono-num h-9 w-full rounded-lg border border-stone-300 px-2.5"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-[11px] font-semibold text-stone-600">
+                  Pupillary Distance (PD mm)
+                </label>
+                <input
+                  type="number"
+                  min="50"
+                  max="80"
+                  value={newRx.pd}
+                  onChange={(e) =>
+                    setNewRx({ ...newRx, pd: Number(e.target.value) })
+                  }
+                  className="font-mono-num h-9 w-full rounded-lg border border-stone-300 px-2.5"
+                />
+              </div>
+              <div className="flex items-end">
+                <button
+                  type="submit"
+                  className="flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[#090B10] font-bold text-white transition hover:bg-gradient-to-r hover:from-[#00D4FF] hover:to-[#A855F7]"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Save Prescription
+                </button>
+              </div>
             </div>
           </form>
         </div>
 
-        {/* Order History */}
-        <div className="rounded-3xl border border-stone-200 bg-white p-6">
+        {/* Order History Table */}
+        <div className="rounded-3xl border border-stone-200 bg-white p-5 sm:p-6">
           <h2 className="mb-4 flex items-center gap-2 font-serif-display text-xl font-bold">
-            <Package className="h-5 w-5 text-[#1B4332]" />
+            <Package className="h-5 w-5 text-[#06B6D4]" />
             Order History
           </h2>
 
@@ -350,48 +442,63 @@ export default function CustomerAccount() {
               No orders placed yet.
             </p>
           ) : (
-            <div className="space-y-3">
-              {orderHistory.map((ord) => (
-                <div
-                  key={ord._id}
-                  className="rounded-2xl border border-stone-200 p-4 text-xs"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono-num font-bold text-stone-900">
-                      {ord.orderNumber}
-                    </span>
-                    <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-900">
-                      {ord.orderStatus}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-stone-500">
-                    {ord.items?.length || 0} items •{" "}
-                    {new Date(ord.createdAt).toLocaleDateString()}
-                  </p>
-                  <div className="mt-2 flex items-center justify-between">
-                    <p className="font-mono-num font-bold text-stone-900">
-                      {currencySymbol} {Number(ord.grandTotal).toLocaleString()}
-                    </p>
-
-                    {ord.orderStatus === "COMPLETED" &&
-                      (reviewedOrderIds.includes(String(ord._id)) ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700">
-                          <CheckCircle2 className="h-3.5 w-3.5" />
-                          Feedback Submitted
+            <div className="overflow-x-auto rounded-2xl border border-stone-200">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-stone-200 bg-stone-50 text-[11px] font-bold text-stone-500 uppercase">
+                  <tr>
+                    <th className="px-3.5 py-2.5">Order #</th>
+                    <th className="px-3.5 py-2.5">Date</th>
+                    <th className="px-3.5 py-2.5">Items</th>
+                    <th className="px-3.5 py-2.5">Status</th>
+                    <th className="px-3.5 py-2.5 text-right">Total</th>
+                    <th className="px-3.5 py-2.5 text-right">Feedback</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100">
+                  {orderHistory.map((ord) => (
+                    <tr key={ord._id} className="hover:bg-stone-50/70">
+                      <td className="font-mono-num px-3.5 py-3 font-bold text-stone-900">
+                        {ord.orderNumber}
+                      </td>
+                      <td className="px-3.5 py-3 whitespace-nowrap text-stone-500">
+                        {new Date(ord.createdAt).toLocaleDateString()}
+                      </td>
+                      <td className="px-3.5 py-3 text-stone-700">
+                        {ord.items?.length || 0} item(s) • {ord.deliveryMode}
+                      </td>
+                      <td className="px-3.5 py-3">
+                        <span className="rounded-full bg-cyan-50 px-2.5 py-0.5 text-[10px] font-bold text-cyan-900">
+                          {ord.orderStatus}
                         </span>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setReviewOrder(ord)}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-[#141517] px-3.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-[#C5A059] hover:text-[#141517]"
-                        >
-                          <MessageSquarePlus className="h-3.5 w-3.5" />
-                          Leave Feedback
-                        </button>
-                      ))}
-                  </div>
-                </div>
-              ))}
+                      </td>
+                      <td className="font-mono-num px-3.5 py-3 text-right font-bold text-stone-900">
+                        {currencySymbol} {Number(ord.grandTotal).toLocaleString()}
+                      </td>
+                      <td className="px-3.5 py-3 text-right">
+                        {ord.orderStatus === "COMPLETED" ? (
+                          reviewedOrderIds.includes(String(ord._id)) ? (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700">
+                              <CheckCircle2 className="h-3.5 w-3.5" />
+                              Submitted
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setReviewOrder(ord)}
+                              className="inline-flex items-center gap-1 rounded-full bg-[#090B10] px-3 py-1 text-[11px] font-bold text-white transition hover:bg-[#06B6D4]"
+                            >
+                              <MessageSquarePlus className="h-3 w-3" />
+                              Review
+                            </button>
+                          )
+                        ) : (
+                          <span className="text-[11px] text-stone-400">—</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
         </div>
