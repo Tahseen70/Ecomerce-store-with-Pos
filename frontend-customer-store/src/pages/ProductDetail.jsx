@@ -186,7 +186,7 @@ export default function ProductDetail() {
                 className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#090B10] text-xs font-bold tracking-widest text-white uppercase shadow-xl transition hover:bg-[#3B82F6] disabled:opacity-40"
               >
                 <ShoppingBag className="h-4 w-4" />
-                Add to Atelier Bag
+                Add to Cart
               </button>
             )}
             <p className="flex items-center justify-center gap-1.5 text-xs text-stone-500">

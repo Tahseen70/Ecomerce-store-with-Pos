@@ -7,7 +7,6 @@ import {
   ExternalLink,
   Glasses,
   Headphones,
-  MessageCircle,
   ShieldCheck,
   Star,
   Truck,
@@ -183,16 +182,6 @@ export default function Hero({ onJumpTo }) {
               Explore Collection
               <ArrowRight className="h-4 w-4" />
             </button>
-
-            <a
-              href="https://wa.me/923366332221?text=Hi%20Concept%20Eye%20Wear%2C%20I%20would%20like%20to%20book%20an%20eye%20test%20or%20ask%20about%20frames."
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex h-12 items-center gap-2 rounded-full border border-white/20 bg-white/5 px-6 text-xs font-bold tracking-wider text-white uppercase backdrop-blur-md transition hover:border-[#00D4FF] hover:bg-white/10"
-            >
-              <MessageCircle className="h-4 w-4 text-emerald-400" />
-              WhatsApp Optician
-            </a>
 
             <Link
               to="/track-order"

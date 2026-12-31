@@ -80,7 +80,7 @@ export default function CustomerAccount() {
         loginWithEmail({ email: form.email, password: form.password }),
       );
       if (loginWithEmail.fulfilled.match(res)) {
-        toast.success("Welcome back to Atelier Optique");
+        toast.success("Welcome back to Concept Eye Wear");
         dispatch(fetchCustomerProfile());
       }
     } else {
@@ -135,7 +135,7 @@ export default function CustomerAccount() {
         <div className="rounded-[2rem] border border-stone-200 bg-white p-8 shadow-xl">
           <div className="mb-6 text-center">
             <p className="text-xs font-bold tracking-widest text-[#06B6D4] uppercase">
-              Atelier Member Circle
+              Concept Eye Wear Member Circle
             </p>
             <h1 className="font-serif-display mt-1 text-3xl font-bold text-stone-900">
               {mode === "LOGIN" ? "Sign In" : "Create Account"}

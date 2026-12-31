@@ -47,9 +47,9 @@ export default function Footer({ storeSettings }) {
           <div className="space-y-4">
             <ConceptEyewearLogo size={46} light />
             <p className="max-w-xs text-sm leading-relaxed text-stone-400">
-              Pakistan&apos;s premier bespoke optical boutique &amp; espresso
-              studio. Handcrafted titanium frames, Zeiss-grade prescription
-              lenses, and single-origin coffee.
+              Pakistan&apos;s trusted optical studio for computerized eye
+              testing, qualified optician care, titanium frames, and custom
+              Zeiss-grade prescription lenses.
             </p>
             <div className="inline-flex items-center gap-1.5 rounded-full border border-[#06B6D4]/30 bg-[#06B6D4]/10 px-3 py-1 text-[11px] font-semibold text-[#06B6D4]">
               <Sparkles className="h-3 w-3" />

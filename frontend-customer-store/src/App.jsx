@@ -103,15 +103,14 @@ function Navbar({ onOpenContact }) {
 
         {/* Right Actions */}
         <div className="flex items-center gap-2 sm:gap-2.5">
-          <a
-            href="https://wa.me/923366332221?text=Hi%20Concept%20Eye%20Wear%2C%20I%20would%20like%20assistance%20with%20eyewear%20%26%20eye%20testing."
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden h-10 items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-4 text-xs font-bold text-emerald-300 transition hover:bg-emerald-500 hover:text-slate-950 sm:inline-flex"
+          <button
+            type="button"
+            onClick={onOpenContact}
+            className="hidden h-10 items-center gap-1.5 rounded-full border border-cyan-400/40 bg-cyan-500/10 px-4 text-xs font-bold text-cyan-200 transition hover:bg-[#00D4FF] hover:text-slate-950 sm:inline-flex"
           >
             <MessageCircle className="h-3.5 w-3.5" />
             Get in Touch
-          </a>
+          </button>
 
           <Link
             to="/account"
@@ -188,16 +187,16 @@ function Navbar({ onOpenContact }) {
             >
               Track Order
             </Link>
-            <a
-              href="https://wa.me/923366332221?text=Hi%20Concept%20Eye%20Wear%2C%20I%20would%20like%20assistance%20with%20eyewear%20%26%20eye%20testing."
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setMobileOpen(false)}
-              className="inline-flex items-center gap-2 text-left text-emerald-400"
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                onOpenContact();
+              }}
+              className="text-left text-[#C084FC]"
             >
-              <MessageCircle className="h-3.5 w-3.5" />
-              Get in Touch (WhatsApp)
-            </a>
+              Get in Touch
+            </button>
           </div>
         </div>
       )}
@@ -236,11 +235,13 @@ export default function App() {
         href="https://wa.me/923366332221?text=Hi%20Concept%20Eye%20Wear%2C%20I%20would%20like%20assistance%20with%20eyewear%20%26%20eye%20testing."
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Get in touch on WhatsApp"
-        className="fixed right-4 bottom-4 z-40 flex items-center gap-2 rounded-full bg-emerald-500 px-4 py-3 text-xs font-bold text-slate-950 shadow-xl shadow-emerald-500/30 transition hover:scale-105 hover:bg-emerald-400 sm:right-6 sm:bottom-6"
+        aria-label="Chat on WhatsApp"
+        title="Chat on WhatsApp"
+        className="fixed right-4 bottom-4 z-40 flex h-13 w-13 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl shadow-[#25D366]/35 transition hover:scale-110 hover:bg-[#20bd5a] sm:right-6 sm:bottom-6"
       >
-        <MessageCircle className="h-4 w-4" />
-        <span className="hidden sm:inline">WhatsApp Optician</span>
+        <svg viewBox="0 0 32 32" className="h-7 w-7 fill-current" aria-hidden="true">
+          <path d="M16.004 2.667C8.64 2.667 2.667 8.64 2.667 16.004c0 2.352.615 4.645 1.784 6.668L2.56 29.333l6.827-1.856a13.28 13.28 0 0 0 6.617 1.756h.005c7.36 0 13.332-5.972 13.332-13.332 0-3.562-1.387-6.912-3.904-9.43a13.24 13.24 0 0 0-9.433-3.804Zm7.768 18.88c-.326.92-1.915 1.76-2.648 1.868-.677.1-1.533.142-2.473-.157-.57-.182-1.302-.424-2.24-.83-3.94-1.7-6.512-5.673-6.709-5.936-.197-.263-1.6-2.128-1.6-4.06 0-1.933 1.012-2.882 1.372-3.275.36-.393.785-.491 1.047-.491.262 0 .524.003.754.014.241.012.565-.092.884.674.326.787 1.11 2.712 1.208 2.909.098.197.163.427.033.688-.131.262-.197.427-.393.656-.197.23-.413.513-.59.688-.196.197-.401.41-.172.804.23.393 1.02 1.682 2.189 2.724 1.504 1.341 2.771 1.757 3.164 1.954.393.196.623.163.852-.098.23-.262.984-1.148 1.246-1.542.263-.393.525-.328.885-.197.361.131 2.295 1.082 2.688 1.279.393.197.656.295.754.459.098.163.098.95-.228 1.87Z" />
+        </svg>
       </a>
       <GetInTouchModal
         open={contactOpen}

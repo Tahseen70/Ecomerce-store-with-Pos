@@ -143,7 +143,7 @@ export default function Checkout() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
       <h1 className="font-serif-display mb-6 text-2xl font-bold text-stone-900 sm:mb-8 sm:text-3xl">
-        Atelier Checkout
+        Concept Eye Wear Checkout
       </h1>
 
       <form
@@ -181,7 +181,7 @@ export default function Checkout() {
               <div>
                 <p className="text-sm font-bold">In-Store Studio Pickup</p>
                 <p className="text-xs text-stone-500">
-                  420 Madison Ave + Espresso Bar
+                  F-7 Markaz, Jinnah Super, Islamabad
                 </p>
               </div>
             </button>

@@ -23,10 +23,10 @@ export default function CatalogListing() {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 pb-5 sm:mb-8 sm:pb-6">
         <div>
           <p className="text-xs font-bold tracking-widest text-[#06B6D4] uppercase">
-            Atelier Collection
+            Concept Eye Wear Collection
           </p>
           <h1 className="font-serif-display text-2xl font-bold text-stone-900 sm:text-3xl">
-            Optical & Café Catalog ({products.length})
+            Optical &amp; Eyewear Catalog ({products.length})
           </h1>
         </div>
 
@@ -37,7 +37,7 @@ export default function CatalogListing() {
               type="text"
               value={searchQuery}
               onChange={(e) => dispatch(setSearchQuery(e.target.value))}
-              placeholder="Search frames, SKU, or espresso..."
+              placeholder="Search frames, sunglasses, or SKU..."
               className="h-11 w-full rounded-full border border-stone-300 bg-white pr-4 pl-10 text-xs focus:border-stone-900 focus:outline-none"
             />
           </div>
@@ -50,8 +50,8 @@ export default function CatalogListing() {
             className="h-11 flex-1 rounded-full border border-stone-300 bg-white px-4 text-xs font-semibold sm:flex-none"
           >
             <option value="ALL">All Categories</option>
-            <option value="OPTICAL">Optical & Eyewear</option>
-            <option value="RMS">In-Store Café Menu</option>
+            <option value="OPTICAL">Optical &amp; Eyewear</option>
+            <option value="RMS">Accessories &amp; Care</option>
           </select>
 
           <select
